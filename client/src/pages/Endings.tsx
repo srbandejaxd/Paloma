@@ -671,7 +671,7 @@ export default function Endings() {
             </h2>
             <div className={`rounded-xl ${t.bg2} ${t.border} border p-6 mb-6 max-w-2xl`}>
               <p className={`text-sm ${t.text2} leading-relaxed mb-4`}>
-                El libro parte de una premisa práctica: en lugar de memorizar enciclopedias gigantescas con miles de posiciones teóricas que rara vez ocurren, un ajedrecista competitivo debe dominar únicamente las 100 posiciones y reglas fundamentales que aparecen con mayor frecuencia en las partidas reales.
+                "Los 100 finales que hay que saber" (Jesús de la Villa) parte de una premisa práctica: en lugar de memorizar enciclopedias gigantescas con miles de posiciones teóricas que rara vez ocurren, un ajedrecista competitivo debe dominar únicamente las 100 posiciones y reglas fundamentales que aparecen con mayor frecuencia en las partidas reales.
               </p>
               <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-3`}>Organización progresiva</p>
               <ul className={`space-y-2 text-sm ${t.text2}`}>
