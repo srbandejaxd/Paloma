@@ -20,6 +20,7 @@ export default {
       fontFamily: {
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Newsreader', 'Georgia', 'serif'],
       },
       animation: {
         'pulse-amber': 'pulse-amber 1s ease-in-out infinite',

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
@@ -18,6 +18,14 @@ const NAV_ITEMS = [
 ]
 
 const INITIAL_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+const COVER_FEN = '1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1'
+
+const STUDY_STEPS = [
+  { title: 'Elige una posición', desc: 'Dieciséis capítulos ordenados por material: peones, torres, piezas menores, damas y combinaciones.' },
+  { title: 'Lee la teoría', desc: 'Comentarios jugada a jugada y variantes en árbol, con el tablero siempre a la vista.' },
+  { title: 'Juega la posición', desc: 'Stockfish defiende el otro bando. Convierte o defiende sin ayuda.' },
+  { title: 'Revisa el intento', desc: 'El tiempo y el resultado quedan en el historial para medir el progreso real.' },
+]
 
 interface EndingItem { title: string; pgn: string }
 interface Chapter { title: string; endings: EndingItem[] }
@@ -191,6 +199,65 @@ function parsePgnToChapters(text: string): Chapter[] {
 function SunIcon() { return (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>) }
 function MoonIcon() { return (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>) }
 
+type IconProps = { className?: string }
+const iconBase = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
+
+function IconChevron({ open, className = '' }: { open?: boolean; className?: string }) {
+  return (<svg width="16" height="16" viewBox="0 0 24 24" {...iconBase} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''} ${className}`}><polyline points="6 9 12 15 18 9" /></svg>)
+}
+function IconArrowLeft({ className = '' }: IconProps) {
+  return (<svg width="16" height="16" viewBox="0 0 24 24" {...iconBase} className={className}><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>)
+}
+function IconArrowRight({ className = '' }: IconProps) {
+  return (<svg width="16" height="16" viewBox="0 0 24 24" {...iconBase} className={className}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>)
+}
+function IconSearch({ className = '' }: IconProps) {
+  return (<svg width="15" height="15" viewBox="0 0 24 24" {...iconBase} className={className}><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>)
+}
+function IconBook({ className = '' }: IconProps) {
+  return (<svg width="16" height="16" viewBox="0 0 24 24" {...iconBase} className={className}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>)
+}
+function IconPlay({ className = '' }: IconProps) {
+  return (<svg width="16" height="16" viewBox="0 0 24 24" {...iconBase} className={className}><polygon points="7 4 20 12 7 20 7 4"/></svg>)
+}
+function IconClock({ className = '' }: IconProps) {
+  return (<svg width="15" height="15" viewBox="0 0 24 24" {...iconBase} className={className}><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>)
+}
+function IconExternal({ className = '' }: IconProps) {
+  return (<svg width="13" height="13" viewBox="0 0 24 24" {...iconBase} className={className}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>)
+}
+function IconStart({ className = '' }: IconProps) {
+  return (<svg width="15" height="15" viewBox="0 0 24 24" {...iconBase} className={className}><line x1="6" y1="5" x2="6" y2="19"/><polyline points="18 5 10 12 18 19"/></svg>)
+}
+function IconChevronLeft({ className = '' }: IconProps) {
+  return (<svg width="15" height="15" viewBox="0 0 24 24" {...iconBase} className={className}><polyline points="15 18 9 12 15 6"/></svg>)
+}
+function IconChevronRight({ className = '' }: IconProps) {
+  return (<svg width="15" height="15" viewBox="0 0 24 24" {...iconBase} className={className}><polyline points="9 18 15 12 9 6"/></svg>)
+}
+
+function splitChapterTitle(title: string): { number: string; name: string } {
+  const match = title.match(/^(\d{1,2})\s*[\s.\-–]\s*(.+)$/)
+  return match ? { number: match[1], name: match[2].trim() } : { number: '', name: title }
+}
+
+function introOf(pgn: string): string {
+  const match = pgn.replace(/\[[^\]]*\]/g, '').trim().match(/^\s*\{([^}]*)\}/)
+  return match ? match[1].trim() : ''
+}
+
+function excerpt(text: string, max = 120): string {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= max) return clean
+  return `${clean.slice(0, max).replace(/\s+\S*$/, '')}…`
+}
+
+function formatClock(seconds: number): string {
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
 function normalizeComment(text: string): string {
   let t = (text || '').replace(/\s+/g, ' ').trim()
   t = t.replace(/(\S)(\d+\))/g, '$1 $2')
@@ -308,6 +375,7 @@ export default function Endings() {
   const [dark, setDark] = useState(true)
   const [screen, setScreen] = useState<'intro' | 'list' | 'historial'>('intro')
   const [tab, setTab] = useState<'teoria' | 'practica'>('teoria')
+  const [query, setQuery] = useState('')
   const [chapters, setChapters] = useState<Chapter[]>([])
   const [openChapters, setOpenChapters] = useState<Set<string>>(new Set())
   const [selectedEnding, setSelectedEnding] = useState<EndingItem | null>(null)
@@ -357,6 +425,17 @@ export default function Endings() {
     const id = setInterval(() => setTimer(t => t + 1), 1000)
     return () => clearInterval(id)
   }, [timerRunning])
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (screen !== 'list' || tab !== 'teoria' || mode !== 'estudiar' || !studying || !selectedEnding) return
+      const target = e.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewer(-1) }
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepViewer(1) }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
   function toggleTheme() { const next = !dark; setDark(next); localStorage.setItem('wp_theme', next ? 'dark' : 'light') }
 
   useEffect(() => {
@@ -371,10 +450,15 @@ export default function Endings() {
   function loadEnding(ending: EndingItem, practice: boolean) {
     if (timerRunning) recordResult('derrota')
     setStudying(false)
+    setMode('estudiar')
+    setPlayStarted(false)
+    setTimer(0)
+    setTimerRunning(false)
+    setPlayGame(null)
+    setPlayFen('')
     const fenMatch = ending.pgn.match(/\[FEN "([^"]*)"\]/)
     const sf = fenMatch ? fenMatch[1] : INITIAL_FEN
-    const introMatch = ending.pgn.replace(/\[[^\]]*\]/g, '').trim().match(/^\s*\{([^}]*)\}/)
-    const ic = introMatch ? introMatch[1].trim() : ''
+    const ic = introOf(ending.pgn)
     const { nodes: impNodes, annotationMap } = parsePgnToNodes(ending.pgn)
     const idMap = new Map<string, number>()
     let counter = 1
@@ -483,11 +567,87 @@ export default function Endings() {
     setter(prev => { const next = new Set(prev); next.has(title) ? next.delete(title) : next.add(title); return next })
   }
 
+  function toggleAllChapters(chs: Chapter[], practice = false) {
+    const current = practice ? practiceOpen : openChapters
+    const allOpen = chs.length > 0 && chs.every(c => current.has(c.title))
+    const next = allOpen ? new Set<string>() : new Set(chs.map(c => c.title))
+    if (practice) setPracticeOpen(next)
+    else setOpenChapters(next)
+  }
+
+  function selectTab(next: 'teoria' | 'practica') {
+    setTab(next)
+    setQuery('')
+  }
+
+  function startTheoryStudy() {
+    setMode('estudiar')
+    setStudying(true)
+    setPlayStarted(false)
+    setTimerRunning(false)
+  }
+
+  function startTheoryPlay() {
+    setMode('jugar')
+    setStudying(false)
+    setPlayStarted(false)
+    setTimerRunning(false)
+    setTimer(0)
+    const g = new Chess(startFen)
+    setPlayGame(g)
+    setPlayFen(startFen)
+  }
+
+  function closeTheory() {
+    if (timerRunning) recordResult('derrota')
+    setSelectedEnding(null)
+    setRoots([])
+    setSelectedNodeId(null)
+    setSelectedFen(startFen)
+    setMode('estudiar')
+    setStudying(false)
+    setPlayStarted(false)
+    setTimerRunning(false)
+  }
+
+  function closePractice() {
+    if (timerRunning) recordResult('derrota')
+    setPracticeSelected(null)
+    setPracticeRoots([])
+    setPracticeSelectedNodeId(null)
+    setPracticeSelectedFen(practiceStartFen)
+    setPlayStarted(false)
+    setTimerRunning(false)
+  }
+
   function parsePractice() { setPracticeChapters(parsePgnToChapters(practicePgn)) }
 
-  const t = dark ? { bg:'bg-[#0A0A0F]', bg2:'bg-[#12121A]', bg3:'bg-[#1C1C28]', border:'border-[#1F1F2E]', borderLight:'border-[#2A2A3A]', text:'text-[#E8E6E0]', text2:'text-[#B8B5AC]', text3:'text-[#7A776E]', inputBg:'bg-[#12121A] border-[#1F1F2E] text-[#E8E6E0]' }
-    : { bg:'bg-[#FAFAF7]', bg2:'bg-[#F3EFE7]', bg3:'bg-[#EDE8DF]', border:'border-[#E5DFD5]', borderLight:'border-[#D9D2C8]', text:'text-[#1A1814]', text2:'text-[#4A4640]', text3:'text-[#8A8478]', inputBg:'bg-[#F3EFE7] border-[#E5DFD5] text-[#1A1814]' }
+  const t = dark ? {
+    bg:'bg-[#0A0A0F]', bg2:'bg-[#12121A]', bg3:'bg-[#1C1C28]',
+    border:'border-[#252535]', borderRaw:'#252535',
+    text:'text-[#E8E6E0]', text2:'text-[#B8B5AC]', text3:'text-[#7A776E]',
+    hoverText:'hover:text-[#E8E6E0]', hoverBg:'hover:bg-[#1C1C28]',
+    placeholder:'placeholder:text-[#7A776E]', field:'bg-transparent border-[#252535]',
+  } : {
+    bg:'bg-[#F5F0E8]', bg2:'bg-[#EDE8DF]', bg3:'bg-[#E2DBD0]',
+    border:'border-[#D4CABF]', borderRaw:'#D4CABF',
+    text:'text-[#1A1814]', text2:'text-[#4A4640]', text3:'text-[#8A8478]',
+    hoverText:'hover:text-[#1A1814]', hoverBg:'hover:bg-[#EDE8DF]',
+    placeholder:'placeholder:text-[#8A8478]', field:'bg-transparent border-[#D4CABF]',
+  }
   const accentColor = dark ? '#D4A017' : '#A07810'
+  const onAccent = dark ? 'text-[#0A0A0F]' : 'text-[#F5F0E8]'
+  const accentWash = dark ? 'rgba(212,160,23,0.12)' : 'rgba(160,120,16,0.10)'
+  const focusRing = 'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A017]'
+  const boardProps = {
+    arePiecesDraggable: false,
+    customBoardStyle: { borderRadius: '3px' },
+    customDarkSquareStyle: { backgroundColor: '#b58863' },
+    customLightSquareStyle: { backgroundColor: '#f0d9b5' },
+    animationDuration: 200,
+  }
+  const primaryBtn = `inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-sm font-semibold ${onAccent} transition-all hover:opacity-90 active:scale-[0.99] ${focusRing}`
+  const ghostBtn = `inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-medium border ${t.border} ${t.text2} ${t.hoverText} ${t.hoverBg} transition-colors ${focusRing}`
 
   function Nav() {
     return (
@@ -498,18 +658,18 @@ export default function Endings() {
               <p className={`text-xs uppercase tracking-[0.15em] ${t.text3} mb-1`}>Bienvenido de vuelta</p>
               <h1 className={`text-3xl font-bold ${t.text} leading-none`} style={{ letterSpacing: '-0.02em' }}>{user?.nickname}</h1>
             </div>
-            <button onClick={toggleTheme} className={`flex items-center justify-center w-10 h-10 rounded-lg ${t.bg3} ${t.border} border transition-all hover:scale-105 ${t.text3}`}>{dark ? <SunIcon /> : <MoonIcon />}</button>
+            <button onClick={toggleTheme} aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'} className={`flex items-center justify-center w-10 h-10 rounded-lg ${t.bg3} ${t.border} border transition-all hover:scale-105 ${t.text3} ${focusRing}`}>{dark ? <SunIcon /> : <MoonIcon />}</button>
           </div>
           <div className="flex items-center gap-0 overflow-x-auto pb-2">
             {NAV_ITEMS.map((item, idx) => {
               const isActive = location.pathname === item.path
               return (
                 <div key={item.path} className="flex items-center">
-                  <button onClick={() => navigate(item.path)} className={`px-4 py-2 flex items-center gap-2 text-sm font-medium transition-all relative group ${isActive ? t.text : `${t.text2} hover:${t.text}`}`}>
+                  <button onClick={() => navigate(item.path)} aria-current={isActive ? 'page' : undefined} className={`px-4 py-2 flex items-center gap-2 text-sm font-medium transition-all relative group ${isActive ? t.text : `${t.text2} ${t.hoverText}`} ${focusRing}`}>
                     <span className="text-lg">{item.icon}</span><span className="whitespace-nowrap">{item.label}</span>
                     <div className={`absolute bottom-0 left-0 right-0 h-0.5 transition-all ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} style={{ backgroundColor: accentColor }} />
                   </button>
-                  {idx < NAV_ITEMS.length - 1 && <div className={`w-px h-4 ${t.borderLight}`} />}
+                  {idx < NAV_ITEMS.length - 1 && <div className={`w-px h-4 ${t.border} border-l`} />}
                 </div>
               )
             })}
@@ -519,24 +679,41 @@ export default function Endings() {
     )
   }
 
-  // render move tree recursively
-  function getMovePrefix(n: EndNode): string {
+  function statsFor(title: string) {
+    const atts = attempts.filter(a => a.title === title)
+    return { attempts: atts.length, wins: atts.filter(a => a.result === 'victoria').length }
+  }
+
+  function chapterStats(ch: Chapter) {
+    const titles = new Set(ch.endings.map(e => e.title))
+    let won = 0
+    titles.forEach(title => {
+      if (attempts.some(a => a.title === title && a.result === 'victoria')) won++
+    })
+    return { won, total: titles.size }
+  }
+
+  function filterChapters(chs: Chapter[]): Chapter[] {
+    const q = query.trim().toLowerCase()
+    if (!q) return chs
+    return chs
+      .map(ch => {
+        const chapterMatches = ch.title.toLowerCase().includes(q)
+        const endings = chapterMatches ? ch.endings : ch.endings.filter(e => e.title.toLowerCase().includes(q))
+        return { ...ch, endings }
+      })
+      .filter(ch => ch.endings.length > 0)
+  }
+
+  function getMovePrefix(n: EndNode, map: Map<number, EndNode>): string {
     if (n.color === 'white') return `${n.moveNumber}.`
-    const parent = n.parentId != null ? nodeMap.get(n.parentId) ?? null : null
+    const parent = n.parentId != null ? map.get(n.parentId) ?? null : null
     if (!parent || parent.color === 'black') return `${n.moveNumber}...`
     return ''
   }
 
   function collectLines(startNodes: EndNode[]): { depth: number; nodes: EndNode[] }[] {
     const lines: { depth: number; nodes: EndNode[] }[] = []
-    function walk(nodes: EndNode[], depth: number) {
-      // main line following first child
-      const line: EndNode[] = []
-      let cur: EndNode | null = nodes[0] ?? null
-      // if multiple roots, handle each
-      // We'll process each root node as start of a line
-    }
-    // Handle possibly multiple roots
     function buildLine(node: EndNode, depth: number) {
       const line: EndNode[] = []
       let cur: EndNode | null = node
@@ -555,166 +732,307 @@ export default function Endings() {
     return lines
   }
 
-  function renderMoveLines(startNodes: EndNode[], selectedId: number | null, onSelect: (id: number | null) => void, nodeMap: Map<number, EndNode>): JSX.Element {
+  function renderMoveLines(startNodes: EndNode[], selectedId: number | null, onSelect: (id: number | null) => void, map: Map<number, EndNode>): JSX.Element {
     const lines = collectLines(startNodes)
     return (
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {lines.map((line, li) => (
-          <div key={li} style={{ marginLeft: line.depth * 14, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', borderLeft: line.depth > 0 ? `2px solid ${dark ? '#38385A' : '#C4BBAA'}` : 'none', paddingLeft: line.depth > 0 ? 8 : 0 }}>
-            {line.nodes.map(n => (
-              <button
-                key={n.id}
-                onClick={() => onSelect(n.id)}
-                className={`px-2 py-1 rounded text-sm font-mono transition-all ${selectedId === n.id ? 'bg-[#D4A017] text-black' : `${t.bg3} ${t.text2} hover:${t.text}`}`}
-              >
-                {getMovePrefix(n)} {n.move}{n.annotationSymbol ? ` ${n.annotationSymbol}` : ''}
-              </button>
-            ))}
+          <div
+            key={li}
+            style={{ marginLeft: Math.min(line.depth, 5) * 16 }}
+            className={`flex flex-wrap items-center gap-x-1 gap-y-1 ${line.depth > 0 ? `border-l ${t.border} pl-3` : ''}`}
+          >
+            {line.nodes.map(n => {
+              const active = selectedId === n.id
+              return (
+                <button
+                  key={n.id}
+                  onClick={() => onSelect(n.id)}
+                  className={`px-1.5 py-0.5 rounded font-mono text-[13px] transition-colors ${active ? '' : `${t.text2} ${t.hoverBg} ${t.hoverText}`} ${focusRing}`}
+                  style={active ? { backgroundColor: accentColor, color: dark ? '#0A0A0F' : '#F5F0E8' } : undefined}
+                >
+                  {getMovePrefix(n, map)} {n.move}{n.annotationSymbol ? ` ${n.annotationSymbol}` : ''}
+                </button>
+              )
+            })}
           </div>
         ))}
       </div>
     )
   }
 
-  function Viewer({ roots, selectedId, selectedFen, nodeMap, onSelect, onPrevEnding, onNextEnding, startFen, introComment }: {
+  function Viewer({ roots, selectedId, selectedFen, nodeMap, onSelect, onHome, onPrevMove, onNextMove, startFen, introComment }: {
     roots: EndNode[]; selectedId: number | null; selectedFen: string; nodeMap: Map<number, EndNode>;
-    onSelect: (id: number | null) => void; onPrevEnding: () => void; onNextEnding: () => void; startFen: string; introComment: string;
+    onSelect: (id: number | null) => void; onHome: () => void; onPrevMove: () => void; onNextMove: () => void; startFen: string; introComment: string;
   }) {
     const node = selectedId != null ? nodeMap.get(selectedId) ?? null : null
+    const turn = selectedFen.split(' ')[1] === 'w' ? 'blancas' : 'negras'
+    const canNext = node ? node.children.length > 0 : roots.length > 0
+    const comment = node ? (node.annotationText || '') : introComment
+    const lichessUrl = `https://lichess.org/analysis/${selectedFen.replace(/ /g, '_')}`
+    const navButton = `flex items-center justify-center w-8 h-8 rounded-md border ${t.border} ${t.bg2} ${t.text2} ${t.hoverText} ${t.hoverBg} disabled:opacity-30 disabled:pointer-events-none transition-colors ${focusRing}`
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-        <div className={`${t.bg2} ${t.border} border rounded p-4`}>
-          <div className="aspect-square max-w-[420px] mx-auto">
-            <Chessboard position={selectedFen} boardOrientation="white" />
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start">
+        <figure className="w-full max-w-[460px]">
+          <div className={`rounded-xl border ${t.border} ${t.bg2} p-2.5 md:p-3`}>
+            <div className="overflow-hidden rounded-[3px]">
+              <Chessboard position={selectedFen} boardOrientation="white" {...boardProps} />
+            </div>
           </div>
-          <div className="flex gap-2 mt-3 justify-center">
-            <button onClick={onPrevEnding} className={`px-3 py-1.5 rounded ${t.bg3} ${t.border} border ${t.text2}`}>◀</button>
-            <button onClick={() => { onSelect(null) }} className={`px-3 py-1.5 rounded ${t.bg3} ${t.border} border ${t.text2}`}>Inicio</button>
-            <button onClick={onNextEnding} className={`px-3 py-1.5 rounded ${t.bg3} ${t.border} border ${t.text2}`}>▶</button>
+          <figcaption className="mt-3 flex items-center justify-between gap-3">
+            <span className={`flex items-center gap-2 text-xs ${t.text2}`}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+              Juegan {turn}
+            </span>
+            <div className="flex items-center gap-1">
+              <button onClick={onHome} disabled={selectedId == null} className={navButton} aria-label="Volver a la posición inicial" title="Posición inicial"><IconStart /></button>
+              <button onClick={onPrevMove} disabled={selectedId == null} className={navButton} aria-label="Jugada anterior" title="Jugada anterior"><IconChevronLeft /></button>
+              <button onClick={onNextMove} disabled={!canNext} className={navButton} aria-label="Jugada siguiente" title="Jugada siguiente"><IconChevronRight /></button>
+            </div>
+          </figcaption>
+          <div className={`mt-3 pt-3 border-t ${t.border} flex justify-end`}>
+            <a href={lichessUrl} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1.5 text-[11px] font-mono ${t.text3} ${t.hoverText} transition-colors ${focusRing}`}>
+              Analizar en Lichess <IconExternal />
+            </a>
           </div>
-          <p className={`text-sm ${t.text} font-bold text-center mt-1`}>Juegan {selectedFen.split(' ')[1] === 'w' ? 'blancas' : 'negras'}</p>
-          <div className="flex justify-center mt-2">
-            <button onClick={() => window.open(`https://lichess.org/analysis/${startFen.replace(/ /g, '_')}`, '_blank')} className={`px-3 py-1.5 rounded ${t.bg3} ${t.border} border ${t.text2} text-xs`}>Abrir en Lichess</button>
+        </figure>
+
+        <div className="min-w-0">
+          <p className={`font-mono text-[11px] ${t.text3} mb-2`}>Jugada seleccionada</p>
+          <h3 className={`font-display text-2xl md:text-3xl ${t.text} leading-tight`}>
+            {node ? `${getMovePrefix(node, nodeMap)} ${node.move}`.trim() : 'Posición inicial'}
+            {node?.annotationSymbol && <span className="ml-2 align-middle font-mono text-sm" style={{ color: accentColor }}>{node.annotationSymbol}</span>}
+          </h3>
+
+          <div className={`mt-6 border-l ${t.border} pl-4 md:pl-5`}>
+            <p className={`font-mono text-[11px] ${t.text3} mb-2`}>Comentario</p>
+            <p className={`text-sm md:text-[15px] leading-relaxed whitespace-pre-wrap ${comment ? t.text2 : t.text3}`}>
+              {comment ? normalizeComment(comment) : 'Sin comentario para esta posición.'}
+            </p>
           </div>
-        </div>
-        <div className={`${t.bg2} ${t.border} border rounded p-4`}>
-          <h3 className={`font-bold mb-2 ${t.text}`}>{node ? `${getMovePrefix(node)} ${node.move} ${node.annotationSymbol}`.trim() : 'Posición inicial'}</h3>
-          <div className={`text-sm ${t.text2} whitespace-pre-wrap mb-4`}>{normalizeComment(node ? (node.annotationText || 'Sin comentario') : '')}</div>
-          <div>{renderMoveLines(roots, selectedId, onSelect, nodeMap)}</div>
+
+          <div className={`mt-8 border-t ${t.border} pt-5`}>
+            <p className={`font-mono text-[11px] ${t.text3} mb-3`}>Notación</p>
+            {renderMoveLines(roots, selectedId, onSelect, nodeMap)}
+          </div>
         </div>
       </div>
     )
   }
 
-  const renderChapterList = (chs: Chapter[], openSet: Set<string>, selected: EndingItem | null, onSelectEnding: (e: EndingItem) => void, onToggle: (t: string) => void, practice: boolean) => (
-    <div className="space-y-2">
-      {chs.map(ch => (
-        <div key={ch.title} className={`${t.bg2} ${t.border} border rounded`}>
-          <button onClick={() => onToggle(ch.title)} className={`w-full text-left px-4 py-3 font-semibold ${t.text} flex justify-between`}>
-            <span>{ch.title}</span><span>{openSet.has(ch.title) ? '▾' : '▸'}</span>
-          </button>
-          {openSet.has(ch.title) && (
-            <div className="px-4 pb-3 space-y-1">
-              {ch.endings.map((e, i) => {
-                const qMatch = e.pgn.replace(/\[[^\]]*\]/g, '').trim().match(/^\s*\{([^}]*)\}/)
-                const question = qMatch ? qMatch[1].trim().slice(0, 80) : ''
-                const seeMatch = e.pgn.match(/See Ending (\d+)/)
-                const see = seeMatch ? `See Ending ${seeMatch[1]}` : ''
-                return (
-                  <button key={i} onClick={() => { onSelectEnding(e); loadEnding(e, practice) }} className={`block w-full text-left text-sm px-3 py-1.5 rounded ${selected?.title === e.title && selected?.pgn === e.pgn ? t.bg3 : ''} ${t.text2} hover:${t.text}`}>
-                    <div className="font-semibold">{i + 1}. {e.title}</div>
-                    {question && <div className={`text-xs ${t.text3} mt-0.5`}>Question: {question}</div>}
-                    {see && <div className={`text-xs ${t.text3}`}>{see}</div>}
-                  </button>
-                )
-              })}
-            </div>
-          )}
+  const renderChapterList = (chs: Chapter[], openSet: Set<string>, selected: EndingItem | null, onSelectEnding: (e: EndingItem) => void, onToggle: (title: string) => void, practice: boolean) => {
+    const visible = filterChapters(chs)
+    const searching = query.trim().length > 0
+    if (visible.length === 0) {
+      return (
+        <div className={`border-t ${t.border} py-20 text-center`}>
+          <p className={`font-display text-2xl ${t.text} mb-2`}>Sin resultados</p>
+          <p className={`text-sm ${t.text3}`}>Prueba con otro título o limpia la búsqueda.</p>
         </div>
-      ))}
-    </div>
-  )
-
-  // navigation helpers
-  function prevNode(roots: EndNode[], selectedId: number | null, nodeMap: Map<number, EndNode>, setSelectedId: (id: number | null) => void, setSelectedFen: (f: string) => void) {
-    if (selectedId == null) return
-    const node = nodeMap.get(selectedId)
-    if (!node) return
-    if (node.parentId == null) { setSelectedId(null); setSelectedFen(INITIAL_FEN) }
-    else {
-      const parent = nodeMap.get(node.parentId)
-      setSelectedId(node.parentId)
-      setSelectedFen(parent ? parent.fen : INITIAL_FEN)
+      )
     }
+    return (
+      <div className={`border-t ${t.border}`}>
+        {visible.map((ch, ci) => {
+          const { number, name } = splitChapterTitle(ch.title)
+          const isOpen = searching || openSet.has(ch.title)
+          const { won, total } = chapterStats(ch)
+          const pct = total ? Math.round((won / total) * 100) : 0
+          const isTest = /test/i.test(name)
+          return (
+            <section key={ch.title} className={`border-b ${t.border}`}>
+              <button
+                onClick={() => onToggle(ch.title)}
+                aria-expanded={isOpen}
+                className={`w-full grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 md:gap-6 py-5 text-left ${t.hoverBg} transition-colors ${focusRing}`}
+              >
+                <span className="font-display text-2xl md:text-3xl leading-none text-right" style={{ color: accentColor }}>
+                  {number || String(ci + 1).padStart(2, '0')}
+                </span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2.5 flex-wrap">
+                    <span className={`text-base md:text-lg font-semibold ${t.text}`}>{name}</span>
+                    {isTest && <span className="font-mono text-[10px] px-1.5 py-0.5 rounded" style={{ backgroundColor: accentWash, color: accentColor }}>Test</span>}
+                  </span>
+                  <span className={`block text-xs ${t.text3} mt-1`}>
+                    {ch.endings.length} posiciones{won > 0 ? ` · ${won} superadas` : ''}
+                  </span>
+                </span>
+                <span className="flex items-center gap-4">
+                  <span className="hidden sm:flex flex-col items-end gap-1.5 w-20">
+                    <span className={`font-mono text-[11px] tabular-nums ${won > 0 ? '' : t.text3}`} style={won > 0 ? { color: accentColor } : undefined}>{won}/{total}</span>
+                    <span className={`block h-[3px] w-full rounded-full overflow-hidden ${dark ? 'bg-[#2A2A3A]' : 'bg-[#D9D2C8]'}`}>
+                      <span className="block h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, backgroundColor: accentColor }} />
+                    </span>
+                  </span>
+                  {!searching && <IconChevron open={isOpen} className={t.text3} />}
+                </span>
+              </button>
+              {isOpen && (
+                <div className={`ml-3 md:ml-[4.5rem] border-l ${t.border} pl-3 md:pl-6 pb-5`}>
+                  {ch.endings.map((e, i) => {
+                    const st = statsFor(e.title)
+                    const see = e.pgn.match(/See Ending (\d+)/)?.[1]
+                    const snippet = excerpt(introOf(e.pgn))
+                    const isSelected = selected?.pgn === e.pgn
+                    return (
+                      <button
+                        key={`${e.title}-${i}`}
+                        onClick={() => { onSelectEnding(e); loadEnding(e, practice) }}
+                        className={`w-full grid grid-cols-[1.5rem_1fr_auto] gap-3 md:gap-4 items-start text-left px-2 md:px-3 py-3 rounded-md transition-colors ${isSelected ? t.bg3 : t.hoverBg} ${focusRing}`}
+                      >
+                        <span className={`font-mono text-[10px] ${t.text3} pt-0.5 tabular-nums`}>{String(i + 1).padStart(2, '0')}</span>
+                        <span className="min-w-0">
+                          <span className={`block text-sm leading-snug ${isSelected ? t.text : t.text2}`}>{e.title}</span>
+                          {snippet && <span className={`block text-xs ${t.text3} mt-1 leading-relaxed line-clamp-2`}>{snippet}</span>}
+                          {see && <span className={`inline-block mt-1.5 font-mono text-[10px] ${t.text3}`}>Ref. Ending {see}</span>}
+                        </span>
+                        <span className="flex items-center gap-3 pt-0.5">
+                          {st.attempts > 0 && (
+                            <span className={`font-mono text-[10px] tabular-nums ${st.wins > 0 ? 'text-green-500' : t.text3}`}>{st.wins}/{st.attempts}</span>
+                          )}
+                          <IconChevronRight className={`${t.text3} opacity-50`} />
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </section>
+          )
+        })}
+      </div>
+    )
   }
-  function nextNode(roots: EndNode[], selectedId: number | null, nodeMap: Map<number, EndNode>, setSelectedId: (id: number | null) => void, setSelectedFen: (f: string) => void) {
-    if (selectedId == null) {
-      if (roots.length > 0) { setSelectedId(roots[0].id); setSelectedFen(roots[0].fen) }
+
+  function chapterLabelOf(ch: Chapter | null | undefined, list: Chapter[]): string {
+    if (!ch) return ''
+    const { number, name } = splitChapterTitle(ch.title)
+    const idx = list.indexOf(ch)
+    const num = number || (idx >= 0 ? String(idx + 1).padStart(2, '0') : '')
+    return num ? `Capítulo ${num} · ${name}` : name
+  }
+
+  function ReaderHeader({ backLabel, chapterLabel, title, onBack, children }: {
+    backLabel: string; chapterLabel: string; title: string; onBack: () => void; children?: ReactNode;
+  }) {
+    return (
+      <div className="mb-8 md:mb-10">
+        <button onClick={onBack} className={`inline-flex items-center gap-2 text-xs ${t.text3} ${t.hoverText} transition-colors mb-6 ${focusRing}`}>
+          <IconArrowLeft /> Volver a {backLabel}
+        </button>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div className="min-w-0">
+            <p className={`font-mono text-[11px] ${t.text3} mb-2 truncate`}>{chapterLabel}</p>
+            <h2 className={`font-display text-3xl md:text-4xl leading-tight ${t.text} max-w-3xl`}>{title}</h2>
+          </div>
+          {children}
+        </div>
+      </div>
+    )
+  }
+
+  function goToTheoryEnding(delta: number) {
+    if (!selectedEnding) return
+    const flat = chapters.flatMap(c => c.endings)
+    const idx = flat.findIndex(e => e.title === selectedEnding.title && e.pgn === selectedEnding.pgn)
+    const next = idx + delta
+    if (next >= 0 && next < flat.length) loadEnding(flat[next], false)
+  }
+
+  function stepViewer(dir: 1 | -1) {
+    if (selectedNodeId == null) {
+      if (dir === 1 && roots.length > 0) {
+        setSelectedNodeId(roots[0].id)
+        setSelectedFen(roots[0].fen)
+      }
       return
     }
-    const node = nodeMap.get(selectedId)
-    if (node && node.children.length > 0) {
-      setSelectedId(node.children[0].id)
-      setSelectedFen(node.children[0].fen)
+    const node = nodeMap.get(selectedNodeId)
+    if (!node) return
+    if (dir === 1) {
+      const child = node.children[0]
+      if (child) { setSelectedNodeId(child.id); setSelectedFen(child.fen) }
+    } else if (node.parentId != null) {
+      const parent = nodeMap.get(node.parentId)
+      setSelectedNodeId(node.parentId)
+      setSelectedFen(parent ? parent.fen : startFen)
+    } else {
+      setSelectedNodeId(null)
+      setSelectedFen(startFen)
     }
   }
+
+  function viewerHome() {
+    setSelectedNodeId(null)
+    setSelectedFen(startFen)
+  }
+
+  const theoryTotal = chapters.reduce((n, c) => n + c.endings.length, 0)
+  const practiceTotal = practiceChapters.reduce((n, c) => n + c.endings.length, 0)
 
   if (screen === 'intro') {
     return (
-      <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300 flex flex-col`}>
+      <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300`}>
         <Nav />
-        <div className="max-w-3xl mx-auto px-6 py-20">
-          <div className="mb-12">
-            <p className={`text-sm uppercase tracking-[0.15em] ${t.text3} mb-3`}>100 Finales que hay que saber</p>
-            <h2 className={`text-5xl font-bold ${t.text} leading-none mb-6`} style={{ letterSpacing: '-0.02em' }}>
-              Finales ♚
-            </h2>
-            <div className={`rounded-xl ${t.bg2} ${t.border} border p-6 mb-6 max-w-2xl`}>
-              <p className={`text-sm ${t.text2} leading-relaxed mb-4`}>
-                "Los 100 finales que hay que saber" (Jesús de la Villa) parte de una premisa práctica: en lugar de memorizar enciclopedias gigantescas con miles de posiciones teóricas que rara vez ocurren, un ajedrecista competitivo debe dominar únicamente las 100 posiciones y reglas fundamentales que aparecen con mayor frecuencia en las partidas reales.
+        <main className="max-w-6xl mx-auto w-full px-6">
+          <section className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-20 items-center py-14 md:py-24">
+            <div>
+              <p className={`text-sm ${t.text3} mb-4`}>Jesús de la Villa · 100 finales que hay que saber</p>
+              <h2 className="font-display text-6xl md:text-8xl leading-[0.95] mb-6" style={{ letterSpacing: '-0.02em' }}>Finales</h2>
+              <p className={`text-base md:text-lg ${t.text2} leading-relaxed max-w-xl mb-8`}>
+                Cien posiciones que aparecen una y otra vez en las partidas reales. Primero la teoría, jugada a jugada. Después, la misma posición contra el motor.
               </p>
-              <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-3`}>Organización progresiva</p>
-              <ul className={`space-y-2 text-sm ${t.text2}`}>
-                <li><span className={`font-bold ${t.text}`}>Finales de peones:</span> oposición, casillas clave, regla del cuadrado, triangulación.</li>
-                <li><span className={`font-bold ${t.text}`}>Finales de torre:</span> Lucena, Philidor, Vancura, corte de rey.</li>
-                <li><span className={`font-bold ${t.text}`}>Finales de piezas menores:</span> alfil vs caballo, alfiles de diferente color, pareja de alfiles.</li>
-                <li><span className={`font-bold ${t.text}`}>Finales de damas y combinaciones:</span> ahogado, perpetuo, coordinación de piezas.</li>
-              </ul>
-              <p className={`text-sm ${t.text2} leading-relaxed mt-4`}>
-                El workbook añade ejercicios prácticos para dominar cada posición.
-              </p>
-            </div>
-          </div>
-          <div className={`rounded-xl ${t.bg2} ${t.border} border p-8 mb-6`}>
-            <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-6`}>Cómo funciona</p>
-            <div className="space-y-6">
-              {[
-                { icon: '📚', title: 'Estructura', desc: 'Capítulos → Endings (posiciones) → movimientos y variantes. Navega con ◀ ▶.' },
-                { icon: '📖', title: 'Teoría', desc: 'Lee el libro: posición inicial, comentarios por jugada y variantes indentadas.' },
-                { icon: '✏️', title: 'Práctica', desc: 'Workbook: pregunta + respuesta (See Ending X). Juega la posición.' },
-                { icon: '♟', title: 'Estudiar', desc: 'Muestra comentarios y jugadas. Ocultos hasta que pulses Estudiar.' },
-                { icon: '🎮', title: 'Jugar', desc: 'Pulsa Jugar → Empezar. Juegas tu color; Stockfish responde. Victoria/Derrota registra.' },
-                { icon: '♟', title: 'Lichess', desc: 'Abrir en Lichess carga el FEN inicial en el análisis web.' },
-                { icon: '🏆', title: 'Historial', desc: 'Intentos, precisión y tiempo por posición. Filtra por capítulo/ending.' },
-              ].map(step => (
-                <div key={step.title} className="flex gap-4">
-                  <div className="text-2xl flex-shrink-0 mt-0.5">{step.icon}</div>
-                  <div>
-                    <p className={`font-bold ${t.text} mb-1`}>{step.title}</p>
-                    <p className={`text-sm ${t.text2} leading-relaxed`}>{step.desc}</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button onClick={() => setScreen('list')} className={primaryBtn} style={{ backgroundColor: accentColor }}>
+                  <IconBook /> Abrir la teoría
+                </button>
+                <button onClick={() => { setScreen('list'); setTab('practica') }} className={ghostBtn}>Ir a práctica</button>
+              </div>
+              <div className={`grid grid-cols-3 border-t ${t.border} mt-12 pt-6 max-w-md`}>
+                {[
+                  { value: chapters.length || 16, label: 'capítulos' },
+                  { value: theoryTotal || 354, label: 'posiciones' },
+                  { value: attempts.length, label: 'intentos' },
+                ].map((stat, i) => (
+                  <div key={stat.label} className={i > 0 ? `border-l ${t.border} pl-5` : ''}>
+                    <p className={`font-mono text-2xl md:text-3xl tabular-nums ${t.text}`}>{stat.value}</p>
+                    <p className={`text-xs ${t.text3} mt-1`}>{stat.label}</p>
                   </div>
+                ))}
+              </div>
+            </div>
+            <figure className="w-full max-w-[420px] justify-self-center lg:justify-self-end">
+              <div
+                className={`rounded-xl border ${t.border} ${t.bg2} p-3 md:p-4`}
+                style={{ boxShadow: dark ? '0 30px 90px -40px rgba(212,160,23,0.35)' : '0 30px 90px -40px rgba(26,24,20,0.3)' }}
+              >
+                <div className="overflow-hidden rounded-[3px]">
+                  <Chessboard position={COVER_FEN} boardOrientation="white" {...boardProps} />
+                </div>
+              </div>
+              <figcaption className={`mt-3 flex items-center justify-between font-mono text-[11px] ${t.text3}`}>
+                <span>Diagrama 1</span>
+                <span>Lucena · torre y peón</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <div className={`border-t ${t.border}`} />
+
+          <section className="py-14 md:py-20">
+            <h3 className="font-display text-2xl md:text-3xl mb-10">Cómo se estudia</h3>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+              {STUDY_STEPS.map((step, i) => (
+                <div key={step.title} className={`border-t ${t.border} pt-5`}>
+                  <span className="font-display text-2xl leading-none" style={{ color: accentColor }}>{String(i + 1).padStart(2, '0')}</span>
+                  <h4 className={`text-sm font-semibold ${t.text} mt-4 mb-1.5`}>{step.title}</h4>
+                  <p className={`text-sm ${t.text2} leading-relaxed`}>{step.desc}</p>
                 </div>
               ))}
             </div>
-          </div>
-          <button
-            onClick={() => setScreen('list')}
-            className="px-10 py-4 rounded-xl font-bold text-sm tracking-widest uppercase text-white transition-all hover:opacity-90 hover:shadow-lg hover:scale-105"
-            style={{ backgroundColor: accentColor }}
-          >
-            Ver finales
-          </button>
-        </div>
+          </section>
+        </main>
       </div>
     )
   }
@@ -722,177 +1040,476 @@ export default function Endings() {
   if (screen === 'historial') {
     const sourceChapters = histSource === 'teoria' ? chapters : practiceChapters
     const chapterList = sourceChapters.map(c => c.title)
-    const endingsInChapter = histChapter ? (sourceChapters.find(c => c.title === histChapter)?.endings || []) : []
-    const endingTitles = endingsInChapter.map(e => e.title)
-    const selectedEndingObj = endingsInChapter.find(e => e.title === histEnding)
-    const positions = histEnding ? endingsInChapter.filter(e => e.title === histEnding) : endingsInChapter
-    const visiblePositions = showAllPositions ? endingsInChapter : positions
+    const scoped = histChapter ? (sourceChapters.find(c => c.title === histChapter)?.endings ?? []) : sourceChapters.flatMap(c => c.endings)
+    const endingOptions = Array.from(new Set(scoped.map(e => e.title)))
+    const filtered = histEnding ? scoped.filter(e => e.title === histEnding) : scoped
+    const uniqueEndings = Array.from(new Map(filtered.map(e => [e.title, e])).values())
+    const tracked = new Set(attempts.map(a => a.title))
+    const visiblePositions = showAllPositions ? uniqueEndings : uniqueEndings.filter(e => tracked.has(e.title))
+    const totalAttempts = attempts.length
+    const wins = attempts.filter(a => a.result === 'victoria').length
+    const precision = totalAttempts ? Math.round((wins / totalAttempts) * 100) : 0
+    const bestTime = attempts.reduce<number | null>((best, a) => (a.result === 'victoria' && (best == null || a.time < best) ? a.time : best), null)
+    const selectClass = `appearance-none ${t.bg2} border ${t.border} rounded-lg pl-3 pr-9 py-2 text-sm ${t.text} w-full sm:w-auto max-w-full sm:max-w-[16rem] truncate ${focusRing}`
     return (
-      <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300 flex flex-col`}>
+      <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300`}>
         <Nav />
-        <div className="max-w-5xl mx-auto px-6 py-8 w-full">
-          <button onClick={() => setScreen('list')} className={`mb-4 flex items-center gap-2 text-sm ${t.text3} hover:${t.text}`}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-            Volver
+        <main className="max-w-5xl mx-auto w-full px-6 py-10 md:py-14">
+          <button onClick={() => setScreen('list')} className={`inline-flex items-center gap-2 text-xs ${t.text3} ${t.hoverText} transition-colors mb-8 ${focusRing}`}>
+            <IconArrowLeft /> Volver a los finales
           </button>
-          <h2 className={`text-2xl font-bold mb-4 ${t.text}`}>Historial de Finales</h2>
-          <div className="flex gap-3 mb-4 flex-wrap">
-            <select value={histSource} onChange={e => { setHistSource(e.target.value as 'teoria' | 'practica'); setHistChapter(''); setHistEnding(''); setShowAllPositions(false) }} className={`${t.bg3} ${t.border} border rounded px-3 py-2 text-sm`}>
-              <option value="teoria">Teoría</option>
-              <option value="practica">Práctica</option>
-            </select>
-            <select value={histChapter} onChange={e => { setHistChapter(e.target.value); setHistEnding(''); setHistPosition(''); setShowAllPositions(false) }} className={`${t.bg3} ${t.border} border rounded px-3 py-2 text-sm`}>
-              <option value="">Capítulo</option>
-              {chapterList.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-            <select value={histEnding} onChange={e => { setHistEnding(e.target.value); setHistPosition('') }} className={`${t.bg3} ${t.border} border rounded px-3 py-2 text-sm`} disabled={!histChapter}>
-              <option value="">Ending</option>
-              {endingTitles.map(tl => <option key={tl} value={tl}>{tl}</option>)}
-            </select>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className={`font-mono text-[11px] ${t.text3} mb-2`}>Registro de entrenamiento</p>
+              <h2 className="font-display text-5xl md:text-6xl leading-none">Historial</h2>
+            </div>
+            <p className={`text-sm ${t.text3} max-w-xs md:text-right leading-relaxed`}>Resultados guardados en este navegador, del más reciente al más antiguo.</p>
           </div>
-          <button onClick={() => setShowAllPositions(v => !v)} className={`mb-4 px-4 py-2 rounded text-sm ${t.bg3} ${t.border} border ${t.text2}`}>{showAllPositions ? 'Ocultar todos' : 'Mostrar todos los positions'}</button>
-          <div className="space-y-2">
-            {visiblePositions.map(e => {
-              const atts = attempts.filter(a => a.title === e.title)
-              const correct = atts.filter(a => a.result === 'victoria').length
-              const prec = atts.length ? Math.round((correct / atts.length) * 100) : 0
-              const isOpen = historyExpanded === e.title
-              return (
-                <div key={e.title} className={`${t.bg2} ${t.border} border rounded`}>
-                  <button onClick={() => setHistoryExpanded(isOpen ? null : e.title)} className={`w-full text-left px-4 py-3 flex justify-between ${t.text}`}>
-                    <span className="font-semibold">{e.title}</span>
-                    <span className={`text-sm font-bold ${prec >= 50 ? 'text-green-500' : 'text-red-500'}`}>{atts.length} intentos · {prec}%</span>
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 pb-3 space-y-2">
-                      {atts.length === 0 ? <p className={t.text3}>Sin intentos</p> : atts.map((a, i) => (
-                        <div key={i} className={`flex items-center justify-between rounded-lg ${t.bg3} px-4 py-3 border-l-4`} style={{ borderLeftColor: a.result === 'victoria' ? '#22c55e' : '#ef4444' }}>
-                          <span className="text-lg font-extrabold" style={{ color: a.result === 'victoria' ? '#22c55e' : '#ef4444' }}>{a.result === 'victoria' ? '✓ Victoria' : '✗ Derrota'}</span>
-                          <div className="flex items-center gap-4">
-                            <span className={`text-lg font-bold ${t.text}`}>{a.time}s</span>
-                            <span className={`text-sm ${t.text2}`}>{String(a.date).split(',')[0].replace(/\/(\d{4})$/, (m,y) => '/' + y.slice(2))}</span>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 border-y" style={{ borderColor: t.borderRaw }}>
+            {[
+              { value: totalAttempts, label: 'intentos' },
+              { value: wins, label: 'victorias' },
+              { value: `${precision}%`, label: 'precisión' },
+              { value: bestTime == null ? '—' : formatClock(bestTime), label: 'mejor tiempo' },
+            ].map((stat, i) => (
+              <div
+                key={stat.label}
+                className={`py-5 px-1 md:px-6 ${i % 2 === 1 ? 'border-l' : ''} ${i >= 2 ? 'border-t' : ''} ${i > 0 ? 'md:border-l' : ''} ${i >= 2 ? 'md:border-t-0' : ''}`}
+                style={{ borderColor: t.borderRaw }}
+              >
+                <p className={`font-mono text-2xl md:text-3xl tabular-nums ${t.text}`}>{stat.value}</p>
+                <p className={`text-xs ${t.text3} mt-1`}>{stat.label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 my-8">
+            <div className={`inline-flex p-1 rounded-lg ${t.bg3}`}>
+              {(['teoria', 'practica'] as const).map(src => (
+                <button
+                  key={src}
+                  onClick={() => { setHistSource(src); setHistChapter(''); setHistEnding(''); setShowAllPositions(false) }}
+                  className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors ${histSource === src ? '' : `${t.text2} ${t.hoverText}`} ${focusRing}`}
+                  style={histSource === src ? { backgroundColor: accentColor, color: dark ? '#0A0A0F' : '#F5F0E8' } : undefined}
+                >
+                  {src === 'teoria' ? 'Teoría' : 'Práctica'}
+                </button>
+              ))}
+            </div>
+            <div className="relative w-full sm:w-auto min-w-0">
+              <select
+                value={histChapter}
+                onChange={e => { setHistChapter(e.target.value); setHistEnding(''); setHistPosition(''); setShowAllPositions(false) }}
+                aria-label="Filtrar por capítulo"
+                className={selectClass}
+              >
+                <option value="">Todos los capítulos</option>
+                {chapterList.map(c => <option key={c} value={c}>{splitChapterTitle(c).number ? `${splitChapterTitle(c).number} · ${splitChapterTitle(c).name}` : c}</option>)}
+              </select>
+              <IconChevron className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${t.text3}`} />
+            </div>
+            <div className="relative w-full sm:w-auto min-w-0">
+              <select
+                value={histEnding}
+                onChange={e => { setHistEnding(e.target.value); setHistPosition('') }}
+                aria-label="Filtrar por posición"
+                disabled={!histChapter}
+                className={`${selectClass} disabled:opacity-40`}
+              >
+                <option value="">Todas las posiciones</option>
+                {endingOptions.map(title => <option key={title} value={title}>{title}</option>)}
+              </select>
+              <IconChevron className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${t.text3}`} />
+            </div>
+            <button
+              onClick={() => setShowAllPositions(v => !v)}
+              className={`ml-auto inline-flex items-center gap-2 border ${t.border} rounded-lg px-3 py-2 text-xs ${t.text2} ${t.hoverText} ${t.hoverBg} transition-colors ${focusRing}`}
+            >
+              {showAllPositions ? 'Solo con intentos' : `Mostrar todas (${uniqueEndings.length})`}
+            </button>
+          </div>
+
+          {visiblePositions.length === 0 ? (
+            <div className={`border-y ${t.border} py-16 text-center`}>
+              <p className={`font-display text-2xl ${t.text} mb-2`}>{totalAttempts === 0 ? 'Todavía no hay intentos' : 'Nada por aquí con estos filtros'}</p>
+              <p className={`text-sm ${t.text3} mb-6 max-w-sm mx-auto leading-relaxed`}>
+                Juega una posición en Teoría o Práctica y registra el resultado para verla en este historial.
+              </p>
+              <button onClick={() => { setScreen('list'); setTab('teoria') }} className={ghostBtn}>
+                <IconBook /> Ir a la teoría
+              </button>
+            </div>
+          ) : (
+            <div className={`border-t ${t.border}`}>
+              {visiblePositions.map(e => {
+                const atts = attempts.filter(a => a.title === e.title)
+                const correct = atts.filter(a => a.result === 'victoria').length
+                const prec = atts.length ? Math.round((correct / atts.length) * 100) : 0
+                const isOpen = historyExpanded === e.title
+                return (
+                  <div key={e.title} className={`border-b ${t.border}`}>
+                    <button
+                      onClick={() => setHistoryExpanded(isOpen ? null : e.title)}
+                      aria-expanded={isOpen}
+                      className={`w-full grid grid-cols-[1fr_auto_auto] items-center gap-4 md:gap-6 py-4 text-left ${t.hoverBg} transition-colors ${focusRing}`}
+                    >
+                      <span className="min-w-0">
+                        <span className={`block text-sm font-medium ${t.text} truncate`}>{e.title}</span>
+                        <span className={`block text-xs ${t.text3} mt-0.5`}>
+                          {atts.length} {atts.length === 1 ? 'intento' : 'intentos'} · {correct} {correct === 1 ? 'victoria' : 'victorias'}
+                        </span>
+                      </span>
+                      <span className="hidden sm:flex flex-col items-end gap-1.5 w-20">
+                        <span className={`font-mono text-[11px] tabular-nums ${atts.length === 0 ? t.text3 : prec >= 50 ? 'text-green-500' : 'text-red-500'}`}>{prec}%</span>
+                        <span className={`block h-[3px] w-full rounded-full overflow-hidden ${dark ? 'bg-[#2A2A3A]' : 'bg-[#D9D2C8]'}`}>
+                          <span className="block h-full rounded-full" style={{ width: `${prec}%`, backgroundColor: prec >= 50 ? '#22c55e' : '#ef4444' }} />
+                        </span>
+                      </span>
+                      <IconChevron open={isOpen} className={t.text3} />
+                    </button>
+                    {isOpen && (
+                      <div className="pb-4">
+                        {atts.length === 0 ? (
+                          <p className={`text-sm ${t.text3} py-3`}>Aún no hay intentos registrados para esta posición.</p>
+                        ) : (
+                          <div className={`border-t ${t.border}`}>
+                            {atts.map((a, i) => (
+                              <div key={i} className={`grid grid-cols-[auto_1fr_auto_auto] items-center gap-3 md:gap-6 py-2.5 ${i > 0 ? `border-t ${t.border}` : ''}`}>
+                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: a.result === 'victoria' ? '#22c55e' : '#ef4444' }} />
+                                <span className={`text-sm ${t.text2}`}>{a.result === 'victoria' ? 'Victoria' : 'Derrota'}</span>
+                                <span className={`font-mono text-sm tabular-nums ${t.text}`}>{formatClock(a.time)}</span>
+                                <span className={`font-mono text-[11px] ${t.text3}`}>{a.date}</span>
+                              </div>
+                            ))}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </main>
+      </div>
+    )
+  }
+
+  const flatTheory = chapters.flatMap(c => c.endings)
+  const theoryChapter = selectedEnding ? chapters.find(c => c.endings.some(e => e.pgn === selectedEnding.pgn)) ?? null : null
+  const practiceChapter = practiceSelected ? practiceChapters.find(c => c.endings.some(e => e.pgn === practiceSelected.pgn)) ?? null : null
+  const theoryIdx = selectedEnding ? flatTheory.findIndex(e => e.pgn === selectedEnding.pgn) : -1
+  const listChapters = tab === 'teoria' ? chapters : practiceChapters
+  const listOpen = tab === 'teoria' ? openChapters : practiceOpen
+  const filteredCount = filterChapters(listChapters).reduce((n, c) => n + c.endings.length, 0)
+  const allExpanded = listChapters.length > 0 && listChapters.every(c => listOpen.has(c.title))
+  const startTurn = startFen.split(' ')[1] === 'w' ? 'blancas' : 'negras'
+  const practiceTurn = practiceStartFen.split(' ')[1] === 'w' ? 'blancas' : 'negras'
+  const playTurn = playStarted && playGame ? (playGame.turn() === 'w' ? 'blancas' : 'negras') : startTurn
+  const practicePlayTurn = playStarted && playGame ? (playGame.turn() === 'w' ? 'blancas' : 'negras') : practiceTurn
+  const practiceSee = practiceSelected?.pgn.match(/See Ending (\d+)/)?.[1] ?? ''
+  const practiceComment = practiceSelected ? introOf(practiceSelected.pgn) : ''
+  const iconBtn = `flex items-center justify-center w-9 h-9 rounded-lg border ${t.border} ${t.bg2} ${t.text2} ${t.hoverText} ${t.hoverBg} disabled:opacity-30 disabled:pointer-events-none transition-colors ${focusRing}`
+  const resultWin = `inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs font-semibold border border-green-500/40 text-green-500 transition-colors hover:bg-green-500/10 ${focusRing}`
+  const resultLoss = `inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs font-semibold border border-red-500/40 text-red-500 transition-colors hover:bg-red-500/10 ${focusRing}`
+
+  function LibraryHeader() {
+    return (
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div>
+          <p className={`font-mono text-[11px] ${t.text3} mb-2`}>100 finales que hay que saber</p>
+          <h2 className="font-display text-5xl md:text-6xl leading-none mb-3">{tab === 'teoria' ? 'Teoría' : 'Práctica'}</h2>
+          <p className={`text-sm ${t.text2} max-w-lg leading-relaxed`}>
+            {tab === 'teoria'
+              ? `${chapters.length || 16} capítulos y ${theoryTotal || 354} posiciones. Abre un capítulo para leer la posición, sus jugadas y variantes.`
+              : `${practiceTotal} posiciones del workbook. Lee el planteamiento, juega contra Stockfish y registra el intento.`}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className={`inline-flex p-1 rounded-lg ${t.bg3}`}>
+            {(['teoria', 'practica'] as const).map(key => (
+              <button
+                key={key}
+                onClick={() => selectTab(key)}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${tab === key ? '' : `${t.text2} ${t.hoverText}`} ${focusRing}`}
+                style={tab === key ? { backgroundColor: accentColor, color: dark ? '#0A0A0F' : '#F5F0E8' } : undefined}
+              >
+                {key === 'teoria' ? 'Teoría' : 'Práctica'}
+              </button>
+            ))}
           </div>
+          <button onClick={() => setScreen('historial')} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border ${t.border} text-sm ${t.text2} ${t.hoverText} ${t.hoverBg} transition-colors ${focusRing}`}>
+            <IconClock /> Historial
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  function SearchBar({ chs, practice }: { chs: Chapter[]; practice: boolean }) {
+    return (
+      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b ${t.border} pb-4`}>
+        <div className={`flex items-center gap-2.5 w-full sm:max-w-sm ${t.text3}`}>
+          <IconSearch />
+          <input
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder={practice ? 'Buscar en la práctica…' : 'Buscar en la teoría…'}
+            aria-label="Buscar posición"
+            className={`w-full bg-transparent text-sm ${t.text} ${t.placeholder} focus:outline-none`}
+          />
+          {query && (
+            <button onClick={() => setQuery('')} aria-label="Limpiar búsqueda" className={`${t.text3} ${t.hoverText} text-lg leading-none ${focusRing}`}>×</button>
+          )}
+        </div>
+        <div className="flex items-center justify-between sm:justify-end gap-4">
+          <span className={`font-mono text-[11px] tabular-nums ${t.text3}`}>{filteredCount} posiciones</span>
+          {!query.trim() && (
+            <button onClick={() => toggleAllChapters(chs, practice)} className={`text-xs ${t.text3} ${t.hoverText} transition-colors ${focusRing}`}>
+              {allExpanded ? 'Contraer todo' : 'Expandir todo'}
+            </button>
+          )}
         </div>
       </div>
     )
   }
 
   return (
-    <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300 flex flex-col`}>
+    <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300`}>
       <Nav />
-      <div className="flex-1 px-6 pt-6 pb-6 max-w-7xl mx-auto w-full">
-        <h2 className={`text-2xl font-bold mb-4 ${t.text}`}>♚ Finales</h2>
-        <div className="flex gap-2 mb-6">
-          <button onClick={() => setTab('teoria')} className={`px-4 py-2 rounded ${tab === 'teoria' ? 'text-black' : t.bg3}`} style={tab === 'teoria' ? { backgroundColor: accentColor } : {}}>Teoría</button>
-          <button onClick={() => setTab('practica')} className={`px-4 py-2 rounded ${tab === 'practica' ? 'text-black' : t.bg3}`} style={tab === 'practica' ? { backgroundColor: accentColor } : {}}>Práctica</button>
-           <button onClick={() => setScreen('historial')} className={`px-4 py-2 rounded text-sm ${t.bg3} ${t.border} border ${t.text2}`}>Historial</button>
-        </div>
-        {tab === 'teoria' && (
+      <main className="max-w-6xl mx-auto w-full px-6 py-10 md:py-14">
+        {tab === 'teoria' ? (
           selectedEnding ? (
-            <div>
-              <button onClick={() => { if (timerRunning) recordResult('derrota'); setSelectedEnding(null); setRoots([]); setSelectedNodeId(null); setSelectedFen(startFen); setMode('estudiar'); setShowComment(false) }} className={`mb-4 flex items-center gap-2 text-sm ${t.text3} hover:${t.text}`}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                Volver
-              </button>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className={`text-xl font-bold ${t.text}`}>{selectedEnding.title}</h3>
-                <div className="flex gap-2">
-                  <button onClick={() => { setMode('estudiar'); setStudying(true) }} className={`px-3 py-1.5 rounded text-sm ${mode === 'estudiar' ? 'text-black' : t.bg3}`} style={mode === 'estudiar' ? { backgroundColor: accentColor } : {}}>Estudiar</button>
-                  <button onClick={() => { setMode('jugar'); setStudying(false); setPlayStarted(false); setPlayGame(new Chess(startFen)); setPlayFen(startFen); setTimer(0) }} className={`px-3 py-1.5 rounded text-sm ${mode === 'jugar' ? 'text-black' : t.bg3}`} style={mode === 'jugar' ? { backgroundColor: accentColor } : {}}>Jugar</button>
+            <>
+              <ReaderHeader
+                backLabel="la teoría"
+                chapterLabel={chapterLabelOf(theoryChapter, chapters)}
+                title={selectedEnding.title}
+                onBack={closeTheory}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => goToTheoryEnding(-1)} disabled={theoryIdx <= 0} className={iconBtn} aria-label="Final anterior" title="Final anterior"><IconChevronLeft /></button>
+                    <button onClick={() => goToTheoryEnding(1)} disabled={theoryIdx < 0 || theoryIdx >= flatTheory.length - 1} className={iconBtn} aria-label="Final siguiente" title="Final siguiente"><IconChevronRight /></button>
+                  </div>
+                  <div className={`inline-flex p-1 rounded-lg ${t.bg3}`}>
+                    <button
+                      onClick={startTheoryStudy}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${mode === 'estudiar' ? '' : `${t.text2} ${t.hoverText}`} ${focusRing}`}
+                      style={mode === 'estudiar' ? { backgroundColor: accentColor, color: dark ? '#0A0A0F' : '#F5F0E8' } : undefined}
+                    >
+                      <IconBook /> Estudiar
+                    </button>
+                    <button
+                      onClick={startTheoryPlay}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${mode === 'jugar' ? '' : `${t.text2} ${t.hoverText}`} ${focusRing}`}
+                      style={mode === 'jugar' ? { backgroundColor: accentColor, color: dark ? '#0A0A0F' : '#F5F0E8' } : undefined}
+                    >
+                      <IconPlay /> Jugar
+                    </button>
+                  </div>
                 </div>
-              </div>
-               {studying && introComment && <div className={`${t.bg3} ${t.border} border rounded p-3 mb-4 text-sm ${t.text} whitespace-pre-wrap`}>{normalizeComment(introComment)}</div>}
+              </ReaderHeader>
+
               {mode === 'estudiar' ? (
                 studying ? (
-                  <Viewer roots={roots} selectedId={selectedNodeId} selectedFen={selectedFen} nodeMap={nodeMap} startFen={startFen} onSelect={(id) => { setSelectedNodeId(id); setSelectedFen(id != null ? (nodeMap.get(id)?.fen ?? startFen) : startFen) }} onPrevEnding={() => { const flat = chapters.flatMap(c => c.endings); const idx = flat.findIndex(e => e.title === selectedEnding?.title && e.pgn === selectedEnding?.pgn); if (idx > 0) loadEnding(flat[idx-1], false) }} onNextEnding={() => { const flat = chapters.flatMap(c => c.endings); const idx = flat.findIndex(e => e.title === selectedEnding?.title && e.pgn === selectedEnding?.pgn); if (idx >= 0 && idx < flat.length - 1) loadEnding(flat[idx+1], false) }} introComment={introComment} />
+                  <Viewer
+                    roots={roots}
+                    selectedId={selectedNodeId}
+                    selectedFen={selectedFen}
+                    nodeMap={nodeMap}
+                    startFen={startFen}
+                    introComment={introComment}
+                    onSelect={(id) => { setSelectedNodeId(id); setSelectedFen(id != null ? (nodeMap.get(id)?.fen ?? startFen) : startFen) }}
+                    onHome={viewerHome}
+                    onPrevMove={() => stepViewer(-1)}
+                    onNextMove={() => stepViewer(1)}
+                  />
                 ) : (
-                  <div>
-                    <div className={`${t.bg2} ${t.border} border rounded p-4 max-w-[420px]`}>
-                      <Chessboard position={startFen} boardOrientation="white" />
-                      <p className={`text-sm ${t.text} font-bold text-center mt-2`}>Juegan {startFen.split(' ')[1] === 'w' ? 'blancas' : 'negras'}</p>
+                  <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start">
+                    <figure className="w-full max-w-[460px]">
+                      <div className={`rounded-xl border ${t.border} ${t.bg2} p-2.5 md:p-3`}>
+                        <div className="overflow-hidden rounded-[3px]">
+                          <Chessboard position={startFen} boardOrientation="white" {...boardProps} />
+                        </div>
+                      </div>
+                      <figcaption className="mt-3 flex items-center justify-between gap-3">
+                        <span className={`flex items-center gap-2 text-xs ${t.text2}`}>
+                          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+                          Juegan {startTurn}
+                        </span>
+                        <span className={`font-mono text-[11px] ${t.text3}`}>Posición inicial</span>
+                      </figcaption>
+                    </figure>
+                    <div className="lg:pt-2">
+                      <p className={`font-mono text-[11px] ${t.text3} mb-2`}>Antes de empezar</p>
+                      <h3 className="font-display text-2xl md:text-3xl leading-tight mb-3">Estúdiala o pruébala contra Stockfish.</h3>
+                      <p className={`text-sm ${t.text2} leading-relaxed max-w-md mb-8`}>
+                        Abre la explicación para recorrer las jugadas comentadas y sus variantes, o juega la posición sin ayuda. Las jugadas permanecen ocultas hasta que empieces.
+                      </p>
+                      <div className="flex flex-wrap gap-3">
+                        <button onClick={startTheoryStudy} className={primaryBtn} style={{ backgroundColor: accentColor }}>
+                          <IconBook /> Estudiar la posición
+                        </button>
+                        <button onClick={startTheoryPlay} className={ghostBtn}>
+                          <IconPlay /> Jugar
+                        </button>
+                      </div>
                     </div>
-                    <p className={`${t.text3} mt-3`}>Pulsa Estudiar o Jugar para comenzar</p>
                   </div>
                 )
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-                  <div className={`${t.bg2} ${t.border} border rounded p-4`}>
-                    <div className="aspect-square max-w-[420px] mx-auto">
-                      <Chessboard position={playStarted ? (playFen || startFen) : startFen} boardOrientation={userColor} onPieceDrop={playStarted ? handlePlayDrop : undefined} />
-                      <p className={`text-sm ${t.text} font-bold text-center mt-2`}>Juegan {playStarted && playGame ? (playGame.turn() === 'w' ? 'blancas' : 'negras') : (startFen.split(' ')[1] === 'w' ? 'blancas' : 'negras')}</p>
+                <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start">
+                  <figure className="w-full max-w-[460px]">
+                    <div className={`rounded-xl border ${t.border} ${t.bg2} p-2.5 md:p-3`}>
+                      <div className="overflow-hidden rounded-[3px]">
+                        <Chessboard
+                          position={playStarted ? (playFen || startFen) : startFen}
+                          boardOrientation={userColor}
+                          onPieceDrop={playStarted ? handlePlayDrop : undefined}
+                          {...boardProps}
+                          arePiecesDraggable={playStarted}
+                        />
+                      </div>
                     </div>
-                    <div className="flex gap-2 mt-3 justify-center">
-                      {!playStarted ? (
-                        <button onClick={() => initPlay(startFen)} className="px-4 py-2 rounded bg-[#D4A017] text-black text-sm font-bold">Empezar</button>
-                      ) : (
-                        <>
-                          <span className={`text-sm ${t.text2}`}>⏱ {timer}s</span>
-                          <button onClick={() => recordResult('victoria')} className="px-3 py-1.5 rounded bg-green-600 text-white text-sm">Victoria</button>
-                          <button onClick={() => recordResult('derrota')} className="px-3 py-1.5 rounded bg-red-600 text-white text-sm">Derrota</button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                  <div className={`${t.bg2} ${t.border} border rounded p-4`}>
-                    <p className={`${t.text3} text-sm`}>Modo Jugar: juegas con blancas. Las negras responden automáticamente.</p>
+                    <figcaption className="mt-3 flex items-center justify-between gap-3">
+                      <span className={`flex items-center gap-2 text-xs ${t.text2}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${playStarted ? 'animate-pulse' : ''}`} style={{ backgroundColor: accentColor }} />
+                        Juegan {playTurn}
+                      </span>
+                      {playStarted && <span className={`font-mono text-[11px] tabular-nums ${t.text3}`}>{formatClock(timer)}</span>}
+                    </figcaption>
+                  </figure>
+                  <div className="lg:pt-2">
+                    <p className={`font-mono text-[11px] ${t.text3} mb-2`}>Partida de práctica</p>
+                    <h3 className="font-display text-2xl md:text-3xl leading-tight mb-3">Juegas con {startTurn}.</h3>
+                    <p className={`text-sm ${t.text2} leading-relaxed max-w-md`}>
+                      Stockfish responde al otro bando. Intenta convertir o defender la posición sin ayuda; al terminar, registra el resultado.
+                    </p>
+                    {playStarted ? (
+                      <>
+                        <div className="mt-8 flex items-baseline gap-3">
+                          <span className={`font-mono text-5xl md:text-6xl tabular-nums ${t.text}`}>{formatClock(timer)}</span>
+                          <span className={`text-xs ${t.text3}`}>tiempo</span>
+                        </div>
+                        <div className="mt-7 flex flex-wrap gap-2.5">
+                          <button onClick={() => recordResult('victoria')} className={resultWin}>Victoria</button>
+                          <button onClick={() => recordResult('derrota')} className={resultLoss}>Derrota</button>
+                        </div>
+                        <button onClick={startTheoryStudy} className={`mt-5 text-xs ${t.text3} ${t.hoverText} transition-colors ${focusRing}`}>
+                          Ver la explicación
+                        </button>
+                      </>
+                    ) : (
+                      <div className="mt-8 flex flex-wrap items-center gap-3">
+                        <button onClick={() => initPlay(startFen)} className={primaryBtn} style={{ backgroundColor: accentColor }}>
+                          <IconPlay /> Empezar
+                        </button>
+                        <button onClick={startTheoryStudy} className={ghostBtn}>
+                          <IconBook /> Ver la explicación
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
-            </div>
+            </>
           ) : (
-            <div className="max-w-2xl">{renderChapterList(chapters, openChapters, selectedEnding, (e) => {}, (tt) => toggleChapter(tt, false), false)}</div>
+            <>
+              <LibraryHeader />
+              <SearchBar chs={chapters} practice={false} />
+              {renderChapterList(chapters, openChapters, selectedEnding, () => {}, (title) => toggleChapter(title, false), false)}
+            </>
           )
-        )}
-        {tab === 'practica' && (
-          practiceSelected ? (
-            <div>
-              <button onClick={() => { if (timerRunning) recordResult('derrota'); setPracticeSelected(null); setPracticeRoots([]); setPracticeSelectedNodeId(null); setPracticeSelectedFen(practiceStartFen); setMode('estudiar'); setShowComment(false) }} className={`mb-4 flex items-center gap-2 text-sm ${t.text3} hover:${t.text}`}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                Volver
-              </button>
-                <h3 className={`text-xl font-bold mb-4 ${t.text}`}>{practiceSelected.title}</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className={`${t.bg2} ${t.border} border rounded p-4`}>
-                    <div className="aspect-square max-w-[420px] mx-auto">
-                      <Chessboard position={mode === 'jugar' && playStarted ? (playFen || practiceStartFen) : practiceStartFen} boardOrientation={mode === 'jugar' ? userColor : 'white'} onPieceDrop={mode === 'jugar' && playStarted ? handlePlayDrop : undefined} />
-                    </div>
-                    <p className={`text-sm ${t.text} font-bold text-center mt-2`}>Juegan {mode === 'jugar' && playGame ? (playGame.turn() === 'w' ? 'blancas' : 'negras') : (practiceStartFen.split(' ')[1] === 'w' ? 'blancas' : 'negras')}</p>
-                    <div className="flex gap-2 mt-3 justify-center">
-                      <button onClick={() => { setMode('jugar'); setPlayStarted(false); setPlayGame(new Chess(practiceStartFen)); setPlayFen(practiceStartFen); setTimer(0) }} className="px-4 py-2 rounded bg-[#D4A017] text-black text-sm font-bold">Jugar</button>
-                      <button onClick={() => window.open(`https://lichess.org/analysis/${practiceStartFen.replace(/ /g, '_')}`, '_blank')} className={`px-3 py-1.5 rounded ${t.bg3} ${t.border} border ${t.text2} text-xs`}>Abrir en Lichess</button>
-                    </div>
-                  </div>
-                  <div className={`${t.bg2} ${t.border} border rounded p-4`}>
-                    {(() => { const isEx = /example/i.test(practiceSelected.title); if (isEx) return <p className={t.text3}>Ejemplo ilustrativo</p>; const qm = practiceSelected.pgn.replace(/\[[^\]]*\]/g, '').trim().match(/^\s*\{([^}]*)\}/); const q = qm ? qm[1].trim() : ''; const sm = practiceSelected.pgn.match(/See Ending (\d+)/); const see = sm ? `See Ending ${sm[1]}` : ''; return (<><p className={`${t.text} text-sm whitespace-pre-wrap`}>{q}</p>{see && <p className={`${t.text3} text-sm mt-2`}>{see}</p>}</>) })()}
+        ) : practiceSelected ? (
+          <>
+            <ReaderHeader
+              backLabel="la práctica"
+              chapterLabel={chapterLabelOf(practiceChapter, practiceChapters)}
+              title={practiceSelected.title}
+              onBack={closePractice}
+            >
+              <a
+                href={`https://lichess.org/analysis/${practiceStartFen.replace(/ /g, '_')}`}
+                target="_blank"
+                rel="noreferrer"
+                className={`${ghostBtn} self-start`}
+              >
+                Lichess <IconExternal />
+              </a>
+            </ReaderHeader>
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start">
+              <figure className="w-full max-w-[460px]">
+                <div className={`rounded-xl border ${t.border} ${t.bg2} p-2.5 md:p-3`}>
+                  <div className="overflow-hidden rounded-[3px]">
+                    <Chessboard
+                      position={playStarted ? (playFen || practiceStartFen) : practiceStartFen}
+                      boardOrientation={playStarted ? userColor : 'white'}
+                      onPieceDrop={playStarted ? handlePlayDrop : undefined}
+                      {...boardProps}
+                      arePiecesDraggable={playStarted}
+                    />
                   </div>
                 </div>
-                {mode === 'jugar' && (
-                  <div className="flex gap-2 mt-3 justify-center flex-wrap">
-                    {!playStarted ? (
-                      <button onClick={() => initPlay(practiceStartFen)} className="px-4 py-2 rounded bg-[#D4A017] text-black text-sm font-bold">Empezar</button>
-                    ) : (
-                      <>
-                        <span className={`text-sm ${t.text2}`}>⏱ {timer}s</span>
-                        <button onClick={() => recordResult('victoria')} className="px-3 py-1.5 rounded bg-green-600 text-white text-sm">Victoria</button>
-                        <button onClick={() => recordResult('derrota')} className="px-3 py-1.5 rounded bg-red-600 text-white text-sm">Derrota</button>
-                      </>
-                    )}
+                <figcaption className="mt-3 flex items-center justify-between gap-3">
+                  <span className={`flex items-center gap-2 text-xs ${t.text2}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${playStarted ? 'animate-pulse' : ''}`} style={{ backgroundColor: accentColor }} />
+                    Juegan {practicePlayTurn}
+                  </span>
+                  {playStarted && <span className={`font-mono text-[11px] tabular-nums ${t.text3}`}>{formatClock(timer)}</span>}
+                </figcaption>
+                <div className={`mt-4 pt-4 border-t ${t.border} flex flex-wrap items-center justify-between gap-3`}>
+                  {playStarted ? (
+                    <>
+                      <span className={`font-mono text-2xl tabular-nums ${t.text}`}>{formatClock(timer)}</span>
+                      <div className="flex gap-2">
+                        <button onClick={() => recordResult('victoria')} className={resultWin}>Victoria</button>
+                        <button onClick={() => recordResult('derrota')} className={resultLoss}>Derrota</button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <button onClick={() => initPlay(practiceStartFen)} className={primaryBtn} style={{ backgroundColor: accentColor }}>
+                        <IconPlay /> Empezar
+                      </button>
+                      <span className={`text-[11px] ${t.text3}`}>Stockfish responde al otro bando</span>
+                    </>
+                  )}
+                </div>
+              </figure>
+              <div className="min-w-0 lg:pt-2">
+                <p className={`font-mono text-[11px] ${t.text3} mb-3`}>Enunciado</p>
+                <div className={`text-sm md:text-[15px] leading-relaxed whitespace-pre-wrap ${t.text2} max-h-[26rem] overflow-y-auto pr-2`}>
+                  {practiceComment ? normalizeComment(practiceComment) : 'Esta posición no incluye enunciado.'}
+                </div>
+                <div className={`mt-8 pt-5 border-t ${t.border} flex items-end justify-between gap-4`}>
+                  <div>
+                    <p className={`text-xs ${t.text3}`}>Referencia</p>
+                    <p className={`text-sm mt-1 ${practiceSee ? t.text : t.text3}`}>
+                      {practiceSee ? `Ending ${practiceSee} de la teoría` : 'Sin referencia directa'}
+                    </p>
                   </div>
-                )}
+                  <a
+                    href={`https://lichess.org/analysis/${practiceStartFen.replace(/ /g, '_')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-mono ${t.text3} ${t.hoverText} transition-colors ${focusRing}`}
+                  >
+                    Analizar en Lichess <IconExternal />
+                  </a>
+                </div>
+              </div>
             </div>
-          ) : (
-            <div className="max-w-2xl">{renderChapterList(practiceChapters, practiceOpen, practiceSelected, (e) => {}, (tt) => toggleChapter(tt, true), true)}</div>
-          )
+          </>
+        ) : (
+          <>
+            <LibraryHeader />
+            <SearchBar chs={practiceChapters} practice={true} />
+            {renderChapterList(practiceChapters, practiceOpen, practiceSelected, () => {}, (title) => toggleChapter(title, true), true)}
+          </>
         )}
-      </div>
+      </main>
     </div>
   )
 }
