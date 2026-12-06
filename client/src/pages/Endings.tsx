@@ -21,7 +21,7 @@ const INITIAL_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 const COVER_FEN = '1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1'
 
 const STUDY_STEPS = [
-  { title: 'Elige una posición', desc: 'Dieciséis capítulos ordenados por material: peones, torres, piezas menores, damas y combinaciones.' },
+  { title: 'Elige una posiciónn', desc: 'Dieciséis capítulos ordenados por material: peones, torres, piezas menores, damas y combinaciones.' },
   { title: 'Lee la teoría', desc: 'Comentarios jugada a jugada y variantes en árbol, con el tablero siempre a la vista.' },
   { title: 'Juega la posición', desc: 'Stockfish defiende el otro bando. Convierte o defiende sin ayuda.' },
   { title: 'Revisa el intento', desc: 'El tiempo y el resultado quedan en el historial para medir el progreso real.' },
