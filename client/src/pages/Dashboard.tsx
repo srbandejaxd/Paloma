@@ -268,8 +268,10 @@ export default function Dashboard() {
                 empezamos?
               </h1>
               <p className={`mt-8 max-w-lg text-base md:text-lg leading-relaxed ${t.text2}`}>
-                La Paloma es el método central. El resto de las herramientas cubre lo que queda
-                fuera del ciclo.
+                Tu panel de entrenamiento de ajedrez. La Paloma es la herramienta principal: cuatro
+                repasos del mismo material con descansos crecientes. Las demás — aperturas, finales,
+                táctica libre, puzzles, visión, ajedrez a ciegas, historial y ranking — cubren lo
+                que queda fuera del ciclo.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button onClick={() => navigate('/cycles')} className={primaryBtn}>
