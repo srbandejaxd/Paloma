@@ -260,7 +260,7 @@ export default function Dashboard() {
 
       <main>
         <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 md:pt-20 md:pb-24">
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-20 items-start">
+          <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-20 items-end">
             <div className="animate-slide-up motion-reduce:animate-none">
               <p className={`font-mono text-[11px] ${t.text3} break-words`}>Hola, {user.nickname}</p>
               <h1 className={`mt-5 font-display text-6xl sm:text-7xl lg:text-8xl leading-[0.92] tracking-[-0.02em] ${t.text}`}>
@@ -268,12 +268,12 @@ export default function Dashboard() {
                 empezamos?
               </h1>
               <p className={`mt-8 max-w-lg text-base md:text-lg leading-relaxed ${t.text2}`}>
-                La Paloma es el método central: cuatro repasos del mismo material, con descansos
-                que crecen en cada vuelta. El resto de herramientas cubre lo que queda fuera del ciclo.
+                La Paloma es el método central. El resto de las herramientas cubre lo que queda
+                fuera del ciclo.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button onClick={() => navigate('/cycles')} className={primaryBtn}>
-                  Abrir La Paloma
+                  Empezar un ciclo
                 </button>
                 <a href="#herramientas" className={ghostBtn}>
                   Ver las herramientas
@@ -281,34 +281,89 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className={`rounded-xl border ${t.border} ${t.panel} p-6 md:p-7`} style={{ boxShadow: t.shadow }}>
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className={`font-mono text-[10px] ${t.text3}`}>Método principal</p>
-                  <h2 className="font-display text-2xl mt-1">La Paloma</h2>
+            <nav aria-label="En esta página" className="w-full max-w-sm lg:justify-self-end">
+              <p className={`font-mono text-[10px] ${t.text3}`}>En esta página</p>
+              <a
+                href="#la-paloma"
+                className={`mt-3 flex items-baseline gap-4 border-t ${t.border} py-4 ${t.ring}`}
+              >
+                <span className={`font-mono text-[10px] ${t.text3}`}>01</span>
+                <span className={`font-display text-2xl ${t.text}`}>La Paloma</span>
+                <span className={`ml-auto font-mono text-[10px] ${t.text3}`}>4 repasos</span>
+              </a>
+              <a
+                href="#herramientas"
+                className={`flex items-baseline gap-4 border-t ${t.border} py-4 ${t.ring}`}
+              >
+                <span className={`font-mono text-[10px] ${t.text3}`}>02</span>
+                <span className={`font-display text-2xl ${t.text}`}>Herramientas</span>
+                <span className={`ml-auto font-mono text-[10px] ${t.text3}`}>8 modos</span>
+              </a>
+              <span className={`block border-t ${t.border}`} />
+            </nav>
+          </div>
+        </section>
+
+        <section id="la-paloma" className={`border-t ${t.border} scroll-mt-28`}>
+          <div className="max-w-7xl mx-auto px-6 py-16 md:py-24">
+            <div className="grid lg:grid-cols-[1fr_0.95fr] gap-12 lg:gap-20 items-start">
+              <div>
+                <p className={`font-mono text-[10px] ${t.text3}`}>01 · Método principal</p>
+                <h2 className={`mt-4 font-display text-4xl md:text-6xl leading-[1.02] ${t.text}`}>
+                  La Paloma.
+                </h2>
+                <p className={`mt-3 text-sm ${t.text3}`}>Ciclos de repetición espaciada</p>
+                <div className={`mt-8 max-w-xl space-y-5 text-base leading-relaxed ${t.text2}`}>
+                  <p>
+                    Crea un macrociclo para una categoría y el sistema te guía por 4 repasos del
+                    mismo material. Cada repaso recorre los mismos ejercicios desde el principio.
+                    El objetivo no es ver más puzzles — es resolver los mismos en menos tiempo cada vez.
+                  </p>
+                  <p>
+                    Los descansos son crecientes: el primer descanso dura menos, el último más.
+                    Fundamentado en la curva del olvido de Ebbinghaus — exactamente lo contrario al
+                    Woodpecker original.
+                  </p>
                 </div>
-                <span className="mt-2 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+                <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <button onClick={() => navigate('/cycles')} className={primaryBtn}>
+                    Abrir La Paloma
+                  </button>
+                  <p className={`font-mono text-[10px] ${t.text3}`}>
+                    4 repasos · sesiones cronometradas · intervalos crecientes
+                  </p>
+                </div>
               </div>
 
-              <div className={`mt-5 border-t ${t.border}`}>
-                {REVIEWS.map((r, i) => (
-                  <div
-                    key={r.n}
-                    className={`grid grid-cols-[2rem_1fr_auto] items-baseline gap-4 py-3.5 ${i > 0 ? `border-t ${t.border}` : ''}`}
-                  >
-                    <span className="font-display text-2xl leading-none" style={{ color: accentColor }}>{r.n}</span>
-                    <div>
-                      <p className={`text-sm font-medium ${t.text}`}>{r.label}</p>
-                      <p className={`text-[11px] ${t.text3} mt-0.5`}>{r.rest}</p>
-                    </div>
-                    <span className={`font-mono text-xs tabular-nums ${t.text2}`}>{r.work}</span>
+              <div className={`rounded-xl border ${t.border} ${t.panel} p-6 md:p-7`} style={{ boxShadow: t.shadow }}>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className={`font-mono text-[10px] ${t.text3}`}>Estructura de repasos</p>
+                    <h3 className="font-display text-2xl mt-1">Cuatro vueltas</h3>
                   </div>
-                ))}
-              </div>
+                  <span className="mt-2 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+                </div>
 
-              <p className={`mt-4 text-[11px] ${t.text3} leading-relaxed`}>
-                Los descansos crecen en cada vuelta. El tiempo por sesión mide cuánto se ha automatizado.
-              </p>
+                <div className={`mt-5 border-t ${t.border}`}>
+                  {REVIEWS.map((r, i) => (
+                    <div
+                      key={r.n}
+                      className={`grid grid-cols-[2rem_1fr_auto] items-baseline gap-4 py-3.5 ${i > 0 ? `border-t ${t.border}` : ''}`}
+                    >
+                      <span className="font-display text-2xl leading-none" style={{ color: accentColor }}>{r.n}</span>
+                      <div>
+                        <p className={`text-sm font-medium ${t.text}`}>{r.label}</p>
+                        <p className={`text-[11px] ${t.text3} mt-0.5`}>{r.rest}</p>
+                      </div>
+                      <span className={`font-mono text-xs tabular-nums ${t.text2}`}>{r.work}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <p className={`mt-4 text-[11px] ${t.text3} leading-relaxed`}>
+                  Los descansos crecen en cada vuelta. El tiempo por sesión mide cuánto se ha automatizado.
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -316,9 +371,12 @@ export default function Dashboard() {
         <section id="herramientas" className={`border-t ${t.border} scroll-mt-28`}>
           <div className="max-w-7xl mx-auto px-6 py-16 md:py-24">
             <div className="grid lg:grid-cols-[1fr_1.6fr] gap-8 lg:gap-16 items-start mb-10 md:mb-14">
-              <h2 className={`font-display text-3xl md:text-5xl leading-[1.05] ${t.text}`}>
-                Las herramientas.
-              </h2>
+              <div>
+                <p className={`font-mono text-[10px] ${t.text3}`}>02 · Herramientas</p>
+                <h2 className={`mt-3 font-display text-3xl md:text-5xl leading-[1.05] ${t.text}`}>
+                  Las herramientas.
+                </h2>
+              </div>
               <p className={`max-w-xl text-sm md:text-base leading-relaxed ${t.text2} lg:pt-1.5`}>
                 Ocho formas de trabajar fuera del ciclo. Aperturas y Finales se suman a los puzzles,
                 la visión y el juego a ciegas.
