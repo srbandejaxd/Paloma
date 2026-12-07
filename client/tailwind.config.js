@@ -24,6 +24,7 @@ export default {
       },
       animation: {
         'pulse-amber': 'pulse-amber 1s ease-in-out infinite',
+        'review-dot': 'review-dot 2.8s ease-in-out infinite',
         'slide-up': 'slide-up 0.3s ease-out',
         'flash-green': 'flash-green 0.4s ease-out',
         'flash-red': 'flash-red 0.4s ease-out',
@@ -32,6 +33,11 @@ export default {
         'pulse-amber': {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0.4' },
+        },
+        'review-dot': {
+          '0%, 100%': { opacity: '0.2', transform: 'scale(0.8)' },
+          '10%, 30%': { opacity: '1', transform: 'scale(1)' },
+          '45%': { opacity: '0.2', transform: 'scale(0.8)' },
         },
         'slide-up': {
           from: { opacity: '0', transform: 'translateY(12px)' },

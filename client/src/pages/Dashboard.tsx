@@ -30,6 +30,15 @@ function ChevronIcon() {
   )
 }
 
+function ArrowIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14"/>
+      <path d="m13 6 6 6-6 6"/>
+    </svg>
+  )
+}
+
 type IconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
 
 function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
@@ -212,7 +221,11 @@ export default function Dashboard() {
 
   const accentColor = dark ? '#D4A017' : '#A07810'
   const primaryBtn = `inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold ${t.accentBg} ${t.accentInk} transition-opacity hover:opacity-90 ${t.ring}`
-  const ghostBtn = `inline-flex items-center justify-center rounded-lg border ${t.border} px-4 py-2.5 text-sm ${t.text2} ${t.hoverText} ${t.raise} transition-colors ${t.ring}`
+
+  const now = new Date()
+  const hour = now.getHours()
+  const greeting = hour < 6 || hour >= 21 ? 'Buenas noches' : hour < 13 ? 'Buenos días' : 'Buenas tardes'
+  const today = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
     <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300`}>
@@ -260,49 +273,64 @@ export default function Dashboard() {
 
       <main>
         <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 md:pt-20 md:pb-24">
-          <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-20 items-end">
-            <div className="animate-slide-up motion-reduce:animate-none">
-              <p className={`font-mono text-[11px] ${t.text3} break-words`}>Hola, {user.nickname}</p>
-              <h1 className={`mt-5 font-display text-6xl sm:text-7xl lg:text-8xl leading-[0.92] tracking-[-0.02em] ${t.text}`}>
-                ¿Por dónde<br />
-                empezamos?
-              </h1>
-              <p className={`mt-8 max-w-lg text-base md:text-lg leading-relaxed ${t.text2}`}>
-                Tu panel de entrenamiento de ajedrez. La Paloma es la herramienta principal: cuatro
-                repasos del mismo material con descansos crecientes. Las demás — aperturas, finales,
-                táctica libre, puzzles, visión, ajedrez a ciegas, historial y ranking — cubren lo
-                que queda fuera del ciclo.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button onClick={() => navigate('/cycles')} className={primaryBtn}>
-                  Empezar un ciclo
-                </button>
-                <a href="#herramientas" className={ghostBtn}>
-                  Ver las herramientas
-                </a>
-              </div>
-            </div>
+          <div className="animate-slide-up motion-reduce:animate-none">
+            <p className={`font-mono text-[11px] ${t.text3}`}>
+              Sesión de entrenamiento · {today}
+            </p>
+            <h1 className={`mt-5 font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-[-0.02em] ${t.text} break-words`}>
+              {greeting}, {user.nickname}<span style={{ color: accentColor }} className="animate-pulse motion-reduce:animate-none">.</span>
+            </h1>
+            <p className={`mt-5 font-display italic text-2xl md:text-3xl ${t.text2}`}>
+              ¿Por dónde empezamos?
+            </p>
+            <p className={`mt-6 max-w-2xl text-base md:text-lg leading-relaxed ${t.text2}`}>
+              Tu panel de entrenamiento de ajedrez. La Paloma es la herramienta principal: cuatro
+              repasos del mismo material con descansos crecientes. Las demás — aperturas, finales,
+              táctica libre, puzzles, visión, ajedrez a ciegas, historial y ranking — cubren lo
+              que queda fuera del ciclo.
+            </p>
+          </div>
 
-            <nav aria-label="En esta página" className="w-full max-w-sm lg:justify-self-end">
-              <p className={`font-mono text-[10px] ${t.text3}`}>En esta página</p>
-              <a
-                href="#la-paloma"
-                className={`mt-3 flex items-baseline gap-4 border-t ${t.border} py-4 ${t.ring}`}
-              >
-                <span className={`font-mono text-[10px] ${t.text3}`}>01</span>
-                <span className={`font-display text-2xl ${t.text}`}>La Paloma</span>
-                <span className={`ml-auto font-mono text-[10px] ${t.text3}`}>4 repasos</span>
-              </a>
-              <a
-                href="#herramientas"
-                className={`flex items-baseline gap-4 border-t ${t.border} py-4 ${t.ring}`}
-              >
-                <span className={`font-mono text-[10px] ${t.text3}`}>02</span>
-                <span className={`font-display text-2xl ${t.text}`}>Herramientas</span>
-                <span className={`ml-auto font-mono text-[10px] ${t.text3}`}>8 modos</span>
-              </a>
-              <span className={`block border-t ${t.border}`} />
-            </nav>
+          <div className={`mt-12 md:mt-16 border-t ${t.border}`}>
+            <a
+              href="#la-paloma"
+              className={`group grid grid-cols-[2.5rem_1fr_auto] md:grid-cols-[4rem_1fr_auto] items-center gap-4 md:gap-8 border-b ${t.border} py-6 md:py-7 ${t.hoverBg} transition-colors ${t.ring}`}
+            >
+              <span className="font-display text-2xl md:text-3xl leading-none" style={{ color: accentColor }}>01</span>
+              <span>
+                <span className={`block font-display text-2xl md:text-4xl leading-none ${t.text}`}>La Paloma</span>
+                <span className={`mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] ${t.text3}`}>
+                  <span className="inline-flex items-center gap-1.5" aria-hidden="true">
+                    {[0, 1, 2, 3].map(i => (
+                      <span
+                        key={i}
+                        className="h-1.5 w-1.5 rounded-full animate-review-dot motion-reduce:animate-none motion-reduce:opacity-100"
+                        style={{ backgroundColor: accentColor, animationDelay: `${i * 0.7}s` }}
+                      />
+                    ))}
+                  </span>
+                  <span>4 repasos · intervalos crecientes</span>
+                </span>
+              </span>
+              <span className={`${t.text3} transition-transform duration-300 group-hover:translate-x-1`} aria-hidden="true">
+                <ArrowIcon />
+              </span>
+            </a>
+            <a
+              href="#herramientas"
+              className={`group grid grid-cols-[2.5rem_1fr_auto] md:grid-cols-[4rem_1fr_auto] items-center gap-4 md:gap-8 border-b ${t.border} py-6 md:py-7 ${t.hoverBg} transition-colors ${t.ring}`}
+            >
+              <span className="font-display text-2xl md:text-3xl leading-none" style={{ color: accentColor }}>02</span>
+              <span>
+                <span className={`block font-display text-2xl md:text-4xl leading-none ${t.text}`}>Herramientas</span>
+                <span className={`mt-2.5 block font-mono text-[10px] ${t.text3}`}>
+                  8 modos · aperturas, finales y táctica
+                </span>
+              </span>
+              <span className={`${t.text3} transition-transform duration-300 group-hover:translate-x-1`} aria-hidden="true">
+                <ArrowIcon />
+              </span>
+            </a>
           </div>
         </section>
 
