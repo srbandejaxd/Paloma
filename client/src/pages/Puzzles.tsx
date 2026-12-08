@@ -1,10 +1,32 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { fetchAllPuzzles, fetchBlocks } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { Puzzle, Block } from '../types'
+
+type IconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
+
+const CATEGORIES: { id: string; label: string; description: string }[] = [
+  { id: 'checkmate_patterns', label: 'The Checkmate Patterns Manual', description: 'Patrones esenciales de mate.' },
+  { id: 'palomita', label: 'Woodpecker Method', description: 'El método clásico de repetición espaciada.' },
+  { id: 'woodpecker_method2', label: 'Woodpecker Method 2', description: 'Segunda vuelta del método Woodpecker.' },
+  { id: 'patterns_must_know', label: 'Los 100 patrones que debes saber', description: 'Patrones tácticos que debes reconocer al instante.' },
+]
+
+const NAV_ITEMS: { path: string; label: string; icon: IconName }[] = [
+  { path: '/home', label: 'Home', icon: 'home' },
+  { path: '/cycles', label: 'Ciclos', icon: 'cycles' },
+  { path: '/solo', label: 'Solo', icon: 'solo' },
+  { path: '/puzzles', label: 'Puzzles', icon: 'puzzles' },
+  { path: '/vision', label: 'Visión', icon: 'vision' },
+  { path: '/history', label: 'Historial', icon: 'history' },
+  { path: '/leaderboard', label: 'Ranking', icon: 'ranking' },
+  { path: '/blind', label: 'Ciego', icon: 'blind' },
+  { path: '/openings', label: 'Aperturas', icon: 'openings' },
+  { path: '/endings', label: 'Finales', icon: 'endings' },
+]
 
 function SunIcon() {
   return (
@@ -26,25 +48,78 @@ function MoonIcon() {
   )
 }
 
-const CATEGORIES = [
-  { id: "checkmate_patterns", label: "The Checkmate Patterns Manual" },
-  { id: "palomita", label: "Woodpecker Method" },
-  { id: "woodpecker_method2", label: "Woodpecker Method 2" },
-  { id: "patterns_must_know", label: "Los 100 patrones que debes saber" },
-]
+function Icon({ name, size = 15 }: { name: IconName; size?: number }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.6,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  } as const
 
-const NAV_ITEMS = [
-  { path: '/home', label: 'Home', icon: '🏠' },
-  { path: '/cycles', label: 'Ciclos', icon: '🕊️' },
-  { path: '/solo', label: 'Solo', icon: '⚡' },
-  { path: '/puzzles', label: 'Puzzles', icon: '📚' },
-  { path: '/vision', label: 'Visión', icon: '👁' },
-  { path: '/history', label: 'Historial', icon: '📋' },
-  { path: '/leaderboard', label: 'Ranking', icon: '🏆' },
-  { path: '/blind', label: 'Ciego', icon: '🎲' },
-  { path: '/openings', label: 'Aperturas', icon: '♟' },
-  { path: '/endings', label: 'Finales', icon: '♚' },
-]
+  switch (name) {
+    case 'home':
+      return <svg {...common}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+    case 'cycles':
+      return <svg {...common}><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>
+    case 'openings':
+      return <svg {...common}><circle cx="12" cy="5.5" r="2.5"/><path d="M10.3 9h3.4L15 15H9l1.3-6Z"/><path d="M8 15h8l1.2 3H6.8L8 15Z"/><path d="M5.5 21h13"/></svg>
+    case 'endings':
+      return <svg {...common}><path d="M4 18h16"/><path d="M5 8.5l3.2 2.7L12 4l3.8 7.2L19 8.5V17H5V8.5Z"/></svg>
+    case 'solo':
+      return <svg {...common}><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+    case 'puzzles':
+      return <svg {...common}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    case 'vision':
+      return <svg {...common}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+    case 'blind':
+      return <svg {...common}><path d="m3 3 18 18"/><path d="M10.6 6.2A11 11 0 0 1 12 6c6.5 0 10 6 10 6a17.7 17.7 0 0 1-3.2 3.8"/><path d="M6.6 6.6C3.6 8.4 2 12 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/></svg>
+    case 'history':
+      return <svg {...common}><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+    case 'ranking':
+      return <svg {...common}><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/></svg>
+    default:
+      return null
+  }
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m15 6-6 6 6 6"/>
+    </svg>
+  )
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 6 6 6-6 6"/>
+    </svg>
+  )
+}
+
+function ExternalIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 3h6v6"/>
+      <path d="M10 14 21 3"/>
+      <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+  )
+}
 
 interface Position {
   fen: string
@@ -79,6 +154,13 @@ function buildPgnMoves(puzzle: Puzzle): string {
     for (const san of puzzle.solution) { try { g.move(san) } catch { break } }
   } catch { /* ignore */ }
   return g.pgn()
+}
+
+function formatPly(puzzle: Puzzle, ply: number): string {
+  if (ply <= 0) return ''
+  const san = puzzle.solution[ply - 1]
+  if (!san) return ''
+  return ply % 2 === 1 ? `${Math.ceil(ply / 2)}. ${san}` : `${ply / 2}... ${san}`
 }
 
 export default function Puzzles() {
@@ -121,7 +203,7 @@ export default function Puzzles() {
 
         const blockIdParam = searchParams.get('blockId')
         const puzzleIdParam = searchParams.get('puzzleId')
-        
+
         if (blockIdParam) {
           const bid = parseInt(blockIdParam)
           const block = b.find(x => x.id === bid)
@@ -129,8 +211,7 @@ export default function Puzzles() {
             setSelectedCategory(block.category)
             setSelectedSubcategory(block.subcategory || null)
             setSelectedBlockId(bid)
-            
-            // Si también viene puzzleId, buscar ese puzzle en el bloque
+
             if (puzzleIdParam) {
               const puzzleId = parseInt(puzzleIdParam)
               const idx = p.filter(x => x.blockId === bid).findIndex(x => x.id === puzzleId)
@@ -159,6 +240,11 @@ export default function Puzzles() {
   const currentPuzzle = filteredPuzzles[currentIdx]
   const selectedBlock = blocks.find(b => b.id === selectedBlockId)
 
+  const positions = useMemo(() => currentPuzzle ? buildPositions(currentPuzzle) : [], [currentPuzzle])
+  const maxPly = Math.max(0, positions.length - 1)
+  const clampedPly = Math.min(reviewPly, maxPly)
+  const reviewPos = positions[clampedPly]
+
   // Reset review state when puzzle changes
   useEffect(() => {
     setReviewPly(0)
@@ -166,11 +252,7 @@ export default function Puzzles() {
     setOpponentThinking(false)
   }, [currentIdx, selectedBlockId])
 
-  const positions = useMemo(() => currentPuzzle ? buildPositions(currentPuzzle) : [], [currentPuzzle])
-  const maxPly = Math.max(0, positions.length - 1)
-  const clampedPly = Math.min(reviewPly, maxPly)
-
-  function selectCategory(catId: string) {
+  function selectCategory(catId: string | null) {
     setSelectedCategory(catId)
     setSelectedSubcategory(null)
     setSelectedBlockId(null)
@@ -188,13 +270,9 @@ export default function Puzzles() {
     setCurrentIdx(0)
   }
 
-
-
   function stepPly(delta: number) {
     setReviewPly(p => Math.max(0, Math.min(maxPly, p + delta)))
   }
-
-
 
   function handlePieceDrop(sourceSquare: string, targetSquare: string): boolean {
     if (!currentPuzzle || !interactiveMode || opponentThinking) return false
@@ -207,7 +285,6 @@ export default function Puzzles() {
     if (!parsed) return false
     if (parsed.from === sourceSquare && parsed.to === targetSquare) {
       setReviewPly(p => p + 1)
-      // Auto-play opponent move if exists
       if (clampedPly + 1 < maxPly) {
         setOpponentThinking(true)
         setTimeout(() => {
@@ -227,361 +304,450 @@ export default function Puzzles() {
     if (!currentPuzzle) return
     window.open(buildLichessUrl(currentPuzzle), '_blank', 'noopener,noreferrer')
     const pgn = buildPgnMoves(currentPuzzle)
-    navigator.clipboard.writeText(pgn).then(() => {
+    navigator.clipboard?.writeText(pgn).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2500)
     }).catch(() => {})
   }
 
-  // ── THEME TOKENS ────────────────────────────────────────────────────────────
+  function categoryStats(categoryId: string | null) {
+    if (!categoryId) return { blocks: 0, puzzles: 0 }
+    const list = blocks.filter(b => b.category === categoryId)
+    const ids = new Set(list.map(b => b.id))
+    return {
+      blocks: list.length,
+      puzzles: allPuzzles.filter(p => ids.has(p.blockId)).length,
+    }
+  }
+
+  // THEME TOKENS
   const t = dark ? {
-    bg: 'bg-[#0A0A0F]',
-    bg2: 'bg-[#12121A]',
-    bg3: 'bg-[#1C1C28]',
-    border: 'border-[#1F1F2E]',
-    borderLight: 'border-[#2A2A3A]',
-    text: 'text-[#E8E6E0]',
-    text2: 'text-[#B8B5AC]',
-    text3: 'text-[#7A776E]',
-    accent: 'text-[#D4A017]',
-    accentBg: 'bg-[#D4A017]',
-    inputBg: 'bg-[#12121A] border-[#1F1F2E] focus:border-[#D4A017] text-[#E8E6E0]',
-    track: 'bg-[#1F1F2E]',
+    bg: 'bg-[#0A0A0F]', bg2: 'bg-[#12121A]', bg3: 'bg-[#1C1C28]',
+    border: 'border-[#252535]', borderLight: 'border-[#2A2A3A]',
+    text: 'text-[#E8E6E0]', text2: 'text-[#B8B5AC]', text3: 'text-[#7A776E]',
+    accentText: 'text-[#D4A017]', accentBg: 'bg-[#D4A017]', accentInk: 'text-[#0A0A0F]',
+    inputBg: 'bg-[#12121A] border-[#252535] text-[#E8E6E0] placeholder:text-[#7A776E]',
+    track: 'bg-[#252535]',
+    hoverText: 'hover:text-[#E8E6E0]',
+    hoverBg: 'hover:bg-[#12121A]',
+    ring: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]',
   } : {
-    bg: 'bg-[#FAFAF7]',
-    bg2: 'bg-[#F3EFE7]',
-    bg3: 'bg-[#EDE8DF]',
-    border: 'border-[#E5DFD5]',
-    borderLight: 'border-[#D9D2C8]',
-    text: 'text-[#1A1814]',
-    text2: 'text-[#4A4640]',
-    text3: 'text-[#8A8478]',
-    accent: 'text-[#A07810]',
-    accentBg: 'bg-[#A07810]',
-    inputBg: 'bg-[#F3EFE7] border-[#E5DFD5] focus:border-[#A07810] text-[#1A1814]',
-    track: 'bg-[#E5DFD5]',
+    bg: 'bg-[#F5F0E8]', bg2: 'bg-[#EDE8DF]', bg3: 'bg-[#E2DBD0]',
+    border: 'border-[#D4CABF]', borderLight: 'border-[#D9D2C8]',
+    text: 'text-[#1A1814]', text2: 'text-[#4A4640]', text3: 'text-[#8A8478]',
+    accentText: 'text-[#A07810]', accentBg: 'bg-[#A07810]', accentInk: 'text-[#F5F0E8]',
+    inputBg: 'bg-[#F5F0E8] border-[#D4CABF] text-[#1A1814] placeholder:text-[#8A8478]',
+    track: 'bg-[#D4CABF]',
+    hoverText: 'hover:text-[#1A1814]',
+    hoverBg: 'hover:bg-[#EDE8DF]',
+    ring: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A07810]',
   }
-
   const accentColor = dark ? '#D4A017' : '#A07810'
-  const lichessGreen = '#5b8c3e'
+  const primaryBtn = `inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold ${t.accentBg} ${t.accentInk} transition-opacity hover:opacity-90 disabled:opacity-50 ${t.ring}`
+  const ghostBtn = `inline-flex items-center justify-center gap-2 rounded-lg border ${t.border} px-4 py-2.5 text-sm font-medium ${t.text2} ${t.hoverText} ${t.hoverBg} transition-colors disabled:opacity-50 ${t.ring}`
+  const iconBtn = `inline-flex h-10 w-10 items-center justify-center rounded-lg border ${t.border} ${t.text3} ${t.hoverText} ${t.hoverBg} transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${t.ring}`
+  const stepForwardBtn = `inline-flex h-10 w-10 items-center justify-center rounded-lg ${t.accentBg} ${t.accentInk} transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed ${t.ring}`
 
-  if (loading) {
+  function Nav() {
     return (
-      <div className={`min-h-screen ${t.bg} flex items-center justify-center`}>
-        <p className={t.text3}>Cargando puzzles...</p>
-      </div>
-    )
-  }
-
-  const playerColor = currentPuzzle ? (currentPuzzle.fen.split(' ')[1] === 'w' ? 'white' : 'black') : 'white'
-  const rivalColor = playerColor === 'white' ? 'Negras' : 'Blancas'
-  const plyCount = currentPuzzle?.solution.length ?? 0
-  const moveCount = Math.ceil(plyCount / 2)
-
-  const reviewHighlights: Record<string, { background: string }> = {}
-  const reviewPos = positions[clampedPly]
-  if (wrongFlash) {
-    // flash entire board red on wrong move
-  } else if (reviewPos?.from && reviewPos?.to) {
-    reviewHighlights[reviewPos.from] = { background: 'rgba(212,160,23,0.25)' }
-    reviewHighlights[reviewPos.to] = { background: 'rgba(212,160,23,0.4)' }
-  }
-
-  return (
-    <div className={`min-h-screen ${t.bg} transition-colors duration-300`}>
-      {/* Navbar */}
-      <nav className={`sticky top-0 z-50 ${t.bg2} ${t.border} border-b backdrop-blur-xl bg-opacity-95 transition-colors duration-300`}>
-        <div className="max-w-7xl mx-auto px-6 py-5">
-          <div className="flex items-start justify-between mb-6">
-            <div className="flex-1">
-              <p className={`text-xs uppercase tracking-[0.15em] ${t.text3} mb-1`}>Bienvenido de vuelta</p>
-              <h1 className={`text-3xl font-bold ${t.text} leading-none`} style={{ letterSpacing: '-0.02em' }}>
-                {user?.nickname}
-              </h1>
+      <nav className={`sticky top-0 z-50 ${t.bg2} border-b ${t.border} backdrop-blur-xl transition-colors duration-300`}>
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="flex items-center justify-between gap-4 py-4">
+            <div className="flex min-w-0 items-baseline gap-2.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accentColor }} />
+              <span className={`font-display text-xl leading-none ${t.text}`}>Woodpecker</span>
+              <span className={`hidden font-mono text-[10px] sm:inline ${t.text3}`}>panel de entrenamiento</span>
             </div>
             <button
               onClick={toggleTheme}
-              className={`flex items-center justify-center w-10 h-10 rounded-lg ${t.bg3} ${t.border} border transition-all hover:scale-105 ${t.text3} hover:${t.text}`}
-              title={dark ? 'Tema claro' : 'Tema oscuro'}
+              aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+              title={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${t.bg3} ${t.border} ${t.text3} ${t.hoverText} ${t.ring}`}
             >
               {dark ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
-
-          <div className="flex items-center gap-0 overflow-x-auto pb-2">
+          <div className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {NAV_ITEMS.map((item, idx) => {
               const isActive = location.pathname === item.path
               return (
-                <div key={item.path} className="flex items-center">
+                <div key={item.path} className="flex shrink-0 items-center">
                   <button
                     onClick={() => navigate(item.path)}
-                    className={`px-4 py-2 flex items-center gap-2 text-sm font-medium transition-all relative group ${isActive ? t.text : `${t.text2} hover:${t.text}`}`}
+                    className={`relative flex items-center gap-2 px-3.5 py-2 text-sm font-medium transition-colors ${t.ring} ${isActive ? t.text : `${t.text3} ${t.hoverText}`}`}
                   >
-                    <span className="text-lg">{item.icon}</span>
+                    <Icon name={item.icon} size={15} />
                     <span className="whitespace-nowrap">{item.label}</span>
-                    <div
-                      className={`absolute bottom-0 left-0 right-0 h-0.5 transition-all ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`}
+                    <span
+                      className={`absolute bottom-0 left-2 right-2 h-0.5 rounded-full transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}`}
                       style={{ backgroundColor: accentColor }}
                     />
                   </button>
-                  {idx < NAV_ITEMS.length - 1 && <div className={`w-px h-4 ${t.borderLight}`} />}
+                  {idx < NAV_ITEMS.length - 1 && <span className={`h-3 w-px ${t.track}`} />}
                 </div>
               )
             })}
           </div>
         </div>
       </nav>
+    )
+  }
 
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        {/* Header */}
-        <div className="mb-12 animate-slide-up">
-          <p className={`text-sm uppercase tracking-[0.15em] ${t.text3} mb-3`}>Sin cronómetro</p>
-          <h2 className={`text-5xl font-bold ${t.text} mb-4 leading-none`} style={{ letterSpacing: '-0.02em' }}>
-            Explora y revisa puzzles
-          </h2>
-          <p className={`text-lg max-w-2xl ${t.text2} leading-relaxed`}>
-            Elige una categoría, subcategoría y bloque. Resuelve a tu ritmo, revisa la solución jugada a jugada o ábrela en Lichess para analizarla con motor.
-          </p>
-        </div>
-
-        {/* Selectors */}
-        <div className={`rounded-xl ${t.bg2} ${t.border} border p-8 mb-12 animate-slide-up`}>
-          <div className="grid md:grid-cols-3 gap-6">
-            <div>
-              <label className={`block text-xs uppercase tracking-widest ${t.text3} font-semibold mb-3`}>
-                Categoría
-              </label>
-              <select
-                value={selectedCategory || ''}
-                onChange={(e) => e.target.value ? selectCategory(e.target.value) : selectCategory('')}
-                className={`w-full px-4 py-3 rounded-lg ${t.inputBg} border ${t.border} focus:outline-none transition-colors font-semibold`}
-              >
-                <option value="">Elige una categoría...</option>
-                {CATEGORIES.filter(cat => blocks.some(b => b.category === cat.id)).map(cat => (
-                  <option key={cat.id} value={cat.id}>{cat.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className={`block text-xs uppercase tracking-widest ${t.text3} font-semibold mb-3`}>
-                Subcategoría
-              </label>
-              <select
-                value={selectedSubcategory || ''}
-                onChange={(e) => selectSubcategory(e.target.value)}
-                disabled={!selectedCategory || !hasSubcategories}
-                className={`w-full px-4 py-3 rounded-lg ${t.inputBg} border ${t.border} focus:outline-none transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed`}
-              >
-                <option value="">
-                  {!hasSubcategories ? 'Sin subcategorías' : 'Elige una subcategoría...'}
-                </option>
-                {subcategoriesForCategory.map(sub => (
-                  <option key={sub} value={sub}>{sub}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className={`block text-xs uppercase tracking-widest ${t.text3} font-semibold mb-3`}>
-                Bloque
-              </label>
-              <select
-                value={selectedBlockId || ''}
-                onChange={(e) => e.target.value && selectBlock(Number(e.target.value))}
-                disabled={!selectedCategory || blocksToShow.length === 0}
-                className={`w-full px-4 py-3 rounded-lg ${t.inputBg} border ${t.border} focus:outline-none transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed`}
-              >
-                <option value="">
-                  {blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque...'}
-                </option>
-                {blocksToShow.map(block => (
-                  <option key={block.id} value={block.id}>{block.name}</option>
-                ))}
-              </select>
-            </div>
+  function SiteFooter() {
+    return (
+      <footer className={`border-t ${t.border}`}>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-6 py-8 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+            <span className={`font-display text-lg leading-none ${t.text}`}>Woodpecker</span>
           </div>
-        </div>
-
-        {/* Sin selección */}
-        {!selectedBlockId && (
-          <div className={`text-center py-20 rounded-xl ${t.bg2} ${t.border} border animate-slide-up`}>
-            <p className={`text-lg ${t.text2}`}>Elige categoría, subcategoría y bloque para empezar</p>
-          </div>
-        )}
-
-
-        {/* Main */}
-        {selectedBlockId && selectedBlock && currentPuzzle && (
-          <div className="flex gap-8 lg:gap-10 animate-slide-up w-full justify-center">
-            {/* Sidebar izquierda - Puzzles */}
-            <div className="hidden lg:block w-40 flex-shrink-0">
-              <div className={`sticky top-28 rounded-xl ${t.bg2} ${t.border} border p-3 space-y-1 max-h-[75vh] overflow-y-auto`}>
-                {filteredPuzzles.map((p, i) => (
-                  <button
-                    key={p.id}
-                    onClick={() => setCurrentIdx(i)}
-                    className={`w-full text-left px-3 py-2 text-xs rounded-lg border transition-all font-semibold ${
-                      i === currentIdx
-                        ? 'border-transparent'
-                        : `border-transparent ${t.text3} hover:${t.bg3}`
-                    }`}
-                    style={i === currentIdx ? { backgroundColor: 'rgba(212,160,23,0.12)', color: accentColor } : {}}
-                  >
-                    #{p.orderInBlock}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Centro - Tablero y navegación puzzle */}
-            <div className="w-full max-w-[480px] flex flex-col items-center gap-4 flex-shrink-0">
-              {/* Header */}
-              <div className="w-full flex items-center justify-between mb-2 max-w-[480px]">
-                <div>
-                  <p className={`text-xs uppercase tracking-widest ${t.text3}`}>{selectedBlock.name}</p>
-                  <p className={`text-2xl font-bold ${t.text}`} style={{ letterSpacing: '-0.02em' }}>
-                    Puzzle #{currentPuzzle.orderInBlock}
-                  </p>
-                </div>
-                <span className={`font-mono text-xs ${t.text3}`}>{currentIdx + 1} / {filteredPuzzles.length}</span>
-              </div>
-
-              {/* Tablero */}
-              <div style={{ width: '100%', maxWidth: 480 }}>
-                <div className={`font-mono text-xs uppercase tracking-widest mb-3 flex items-center gap-2 ${t.text3}`}>
-                  <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: accentColor }} />
-                  {clampedPly === 0 ? 'Posición inicial' : `Jugada ${clampedPly} de ${maxPly}`}
-                </div>
-                <div className="board-shadow rounded-sm overflow-hidden">
-                  <Chessboard
-                    position={reviewPos?.fen ?? currentPuzzle.fen}
-                    boardOrientation={playerColor}
-                    customSquareStyles={reviewHighlights}
-                    arePiecesDraggable={interactiveMode}
-                    onPieceDrop={handlePieceDrop}
-                    customBoardStyle={{
-                      borderRadius: '2px',
-                      boxShadow: wrongFlash
-                        ? '0 0 0 4px rgba(239,68,68,0.7)'
-                        : interactiveMode
-                          ? `0 0 0 3px ${accentColor}55`
-                          : 'none',
-                    }}
-                    customDarkSquareStyle={{ backgroundColor: '#b58863' }}
-                    customLightSquareStyle={{ backgroundColor: '#f0d9b5' }}
-                    animationDuration={200}
-                  />
-                </div>
-
-                {/* Jugada actual */}
-                {currentPuzzle.solution[clampedPly - 1] && (
-                  <p className={`text-center text-sm mt-3 font-mono font-bold`} style={{ color: accentColor }}>
-                    {clampedPly % 2 === 1 ? `${Math.ceil(clampedPly / 2)}.` : `${clampedPly / 2}...`} {currentPuzzle.solution[clampedPly - 1]}
-                  </p>
-                )}
-              </div>
-
-              {/* Navegación entre puzzles */}
-              <div className="flex items-center gap-3 justify-center flex-wrap max-w-[480px]">
-                <button
-                  onClick={() => setCurrentIdx(i => Math.max(0, i - 1))}
-                  disabled={currentIdx === 0}
-                  className={`px-4 py-2.5 text-xs rounded-lg border transition-all font-semibold ${t.bg2} ${t.border} ${t.text2} hover:${t.text} disabled:opacity-30`}
-                >
-                  ← Anterior
-                </button>
-                <button
-                  onClick={() => setCurrentIdx(i => Math.min(filteredPuzzles.length - 1, i + 1))}
-                  disabled={currentIdx === filteredPuzzles.length - 1}
-                  className={`px-4 py-2.5 text-xs rounded-lg border transition-all font-semibold ${t.bg2} ${t.border} ${t.text2} hover:${t.text} disabled:opacity-30`}
-                >
-                  Siguiente →
-                </button>
-              </div>
-
-              {/* Selector móvil */}
-              <div className="lg:hidden w-full flex gap-1.5 flex-wrap justify-center px-4">
-                {filteredPuzzles.map((p, i) => (
-                  <button
-                    key={p.id}
-                    onClick={() => setCurrentIdx(i)}
-                    className={`w-9 h-9 text-xs font-semibold rounded-lg border transition-all ${
-                      i === currentIdx ? 'border-transparent' : `${t.border} ${t.text3}`
-                    }`}
-                    style={i === currentIdx ? { backgroundColor: 'rgba(212,160,23,0.12)', color: accentColor } : {}}
-                  >
-                    {p.orderInBlock}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Derecha - Controles movimiento y Lichess */}
-            <div className="hidden lg:flex flex-col items-center gap-4 w-auto flex-shrink-0 justify-center h-[480px] mt-8">
-              {/* Fila horizontal: Retroceder | Contador | Siguiente */}
-              <div className="flex items-center gap-2">
-                {/* Botón Retroceder */}
-                <button
-                  onClick={() => stepPly(-1)}
-                  disabled={clampedPly === 0}
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${t.bg2} ${t.border} border font-bold text-xl hover:${t.bg3} disabled:opacity-30 disabled:cursor-not-allowed`}
-                  title="Retroceder jugada"
-                >
-                  ←
-                </button>
-
-                {/* Contador de jugadas en línea */}
-                <div className={`font-mono text-sm ${t.text3} font-semibold px-3`}>
-                  {clampedPly}/{maxPly}
-                </div>
-
-                {/* Botón Siguiente */}
-                <button
-                  onClick={() => stepPly(1)}
-                  disabled={clampedPly === maxPly}
-                  className={`w-10 h-10 rounded-lg text-white font-bold text-xl transition-all flex items-center justify-center hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed`}
-                  style={{ backgroundColor: clampedPly === maxPly ? accentColor + '80' : accentColor }}
-                  title="Siguiente jugada"
-                >
-                  →
-                </button>
-              </div>
-
-
-              {/* Botón Lichess - Full width con texto */}
-              <div className="flex flex-col items-center gap-1 w-full">
-                <button
-                  onClick={openInLichess}
-                  className="w-full px-4 py-3 rounded-lg text-white font-bold text-sm tracking-widest uppercase transition-all hover:opacity-90 hover:shadow-lg flex items-center justify-center gap-2 whitespace-nowrap"
-                  style={{ backgroundColor: lichessGreen }}
-                  title="Abrir en Lichess"
-                >
-                  ♞ Abrir en Lichess
-                </button>
-                {copied && (
-                  <p className="text-xs font-semibold" style={{ color: lichessGreen }}>
-                    ✓ Solución copiada — pégala en Lichess
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Footer */}
-      <div className={`${t.bg2} ${t.border} border-t backdrop-blur-xl`}>
-        <div className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
-          <p className={`text-sm ${t.text3}`}>Sin cronómetro — solo revisión</p>
+          <p className={`font-mono text-[10px] ${t.text3}`}>Puzzles · revisión sin cronómetro</p>
           <button
-            onClick={logout}
-            className={`px-5 py-2 rounded-lg ${t.bg3} ${t.border} border text-sm font-medium transition-all ${t.text3} hover:${t.text}`}
+            onClick={() => { logout(); navigate('/') }}
+            className={`self-start text-xs transition-colors sm:self-auto ${t.text3} ${t.hoverText} ${t.ring}`}
           >
             Cerrar sesión
           </button>
         </div>
+      </footer>
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className={`flex min-h-screen flex-col ${t.bg} ${t.text} transition-colors duration-300`}>
+        <Nav />
+        <main className="flex flex-1 items-center justify-center px-6">
+          <p className={`font-mono text-[11px] ${t.text3}`}>Cargando puzzles…</p>
+        </main>
       </div>
+    )
+  }
+
+  const playerColor = currentPuzzle ? (currentPuzzle.fen.split(' ')[1] === 'w' ? 'white' : 'black') : 'white'
+  const plyCount = currentPuzzle?.solution.length ?? 0
+  const reviewProgress = maxPly > 0 ? (clampedPly / maxPly) * 100 : 0
+  const selectedCategoryStats = categoryStats(selectedCategory)
+  const visibleCategories = CATEGORIES.filter(cat => blocks.some(b => b.category === cat.id))
+  const currentMoveLabel = currentPuzzle ? formatPly(currentPuzzle, clampedPly) : ''
+
+  const reviewHighlights: Record<string, { background: string }> = {}
+  if (!wrongFlash && reviewPos?.from && reviewPos?.to) {
+    reviewHighlights[reviewPos.from] = { background: 'rgba(212,160,23,0.25)' }
+    reviewHighlights[reviewPos.to] = { background: 'rgba(212,160,23,0.4)' }
+  }
+
+  return (
+    <div className={`flex min-h-screen flex-col ${t.bg} ${t.text} transition-colors duration-300`}>
+      <Nav />
+      <main className="flex-1">
+        <div className="mx-auto w-full max-w-6xl px-6 py-14 md:py-20">
+          <section>
+            <p className={`font-mono text-[11px] ${t.text3}`}>Revisión sin cronómetro</p>
+            <h1 className={`mt-5 font-display text-6xl leading-[0.92] tracking-[-0.02em] sm:text-7xl md:text-8xl ${t.text}`}>
+              Puzzles.
+            </h1>
+            <p className={`mt-7 max-w-2xl text-base leading-relaxed md:text-lg ${t.text2}`}>
+              Elige una categoría, subcategoría y bloque. Resuelve a tu ritmo, revisa la solución
+              jugada a jugada o ábrela en Lichess para analizarla con motor.
+            </p>
+            <p className={`mt-5 font-mono text-[11px] tabular-nums ${t.text3}`}>
+              {blocks.length} {blocks.length === 1 ? 'bloque' : 'bloques'} · {allPuzzles.length} {allPuzzles.length === 1 ? 'puzzle' : 'puzzles'}
+            </p>
+          </section>
+
+          <section className={`mt-12 rounded-xl border ${t.border} ${t.bg2} p-6 md:p-8`}>
+            <div className="grid gap-6 md:grid-cols-3">
+              <div>
+                <label htmlFor="puzzle-category" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>
+                  Categoría
+                </label>
+                <select
+                  id="puzzle-category"
+                  value={selectedCategory || ''}
+                  onChange={(e) => selectCategory(e.target.value || null)}
+                  style={{ colorScheme: dark ? 'dark' : 'light' }}
+                  className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
+                >
+                  <option value="">Elige una categoría…</option>
+                  {visibleCategories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.label}</option>
+                  ))}
+                </select>
+                <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
+                  {selectedCategory
+                    ? `${selectedCategoryStats.blocks} ${selectedCategoryStats.blocks === 1 ? 'bloque' : 'bloques'} · ${selectedCategoryStats.puzzles} ${selectedCategoryStats.puzzles === 1 ? 'puzzle' : 'puzzles'}`
+                    : 'Todas las categorías disponibles'}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="puzzle-subcategory" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>
+                  Subcategoría
+                </label>
+                <select
+                  id="puzzle-subcategory"
+                  value={selectedSubcategory || ''}
+                  onChange={(e) => selectSubcategory(e.target.value)}
+                  disabled={!selectedCategory || !hasSubcategories}
+                  style={{ colorScheme: dark ? 'dark' : 'light' }}
+                  className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${t.inputBg} ${t.ring}`}
+                >
+                  <option value="">
+                    {!selectedCategory ? 'Elige una categoría…' : !hasSubcategories ? 'Sin subcategorías' : 'Elige una subcategoría…'}
+                  </option>
+                  {subcategoriesForCategory.map(sub => (
+                    <option key={sub} value={sub}>{sub}</option>
+                  ))}
+                </select>
+                <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
+                  {!selectedCategory
+                    ? 'Primero elige una categoría'
+                    : !hasSubcategories
+                      ? 'Esta categoría no usa subcategorías'
+                      : selectedSubcategory
+                        ? `${blocksToShow.length} ${blocksToShow.length === 1 ? 'bloque' : 'bloques'}`
+                        : 'Elige para filtrar bloques'}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="puzzle-block" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>
+                  Bloque
+                </label>
+                <select
+                  id="puzzle-block"
+                  value={selectedBlockId || ''}
+                  onChange={(e) => e.target.value && selectBlock(Number(e.target.value))}
+                  disabled={!selectedCategory || blocksToShow.length === 0}
+                  style={{ colorScheme: dark ? 'dark' : 'light' }}
+                  className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${t.inputBg} ${t.ring}`}
+                >
+                  <option value="">
+                    {!selectedCategory
+                      ? 'Elige una categoría…'
+                      : hasSubcategories && !selectedSubcategory
+                        ? 'Elige una subcategoría…'
+                        : blocksToShow.length === 0
+                          ? 'Sin bloques'
+                          : 'Elige un bloque…'}
+                  </option>
+                  {blocksToShow.map(block => (
+                    <option key={block.id} value={block.id}>{block.name}</option>
+                  ))}
+                </select>
+                <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
+                  {selectedBlock
+                    ? `${selectedBlock.puzzleCount} ${selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}`
+                    : !selectedCategory
+                      ? 'Primero elige una categoría'
+                      : hasSubcategories && !selectedSubcategory
+                        ? 'Primero elige una subcategoría'
+                        : blocksToShow.length === 0
+                          ? 'Sin bloques en esta selección'
+                          : 'Elige un bloque para abrir el tablero'}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {!selectedBlockId && (
+            <section className={`mt-10 rounded-xl border ${t.border} ${t.bg2} p-8 md:p-10`}>
+              <p className={`font-mono text-[10px] ${t.text3}`}>Tablero</p>
+              <h2 className={`mt-3 font-display text-3xl leading-tight md:text-4xl ${t.text}`}>Elige un bloque para empezar.</h2>
+              <p className={`mt-3 max-w-xl text-sm leading-relaxed ${t.text2}`}>
+                Una vez seleccionado, podrás jugar la solución en el tablero, retroceder jugada a jugada
+                y abrir la posición en Lichess.
+              </p>
+            </section>
+          )}
+
+          {selectedBlockId && selectedBlock && currentPuzzle && (
+            <section className="mt-10 flex flex-col items-center justify-center gap-8 lg:flex-row lg:items-start">
+              <aside className="hidden w-44 shrink-0 lg:block">
+                <div className={`sticky top-32 max-h-[70vh] overflow-y-auto rounded-xl border ${t.border} ${t.bg2} p-3`}>
+                  <div className={`flex items-baseline justify-between border-b ${t.border} px-2 pb-3`}>
+                    <span className={`font-mono text-[10px] ${t.text3}`}>Bloque</span>
+                    <span className={`font-mono text-[10px] tabular-nums ${t.text3}`}>{filteredPuzzles.length}</span>
+                  </div>
+                  <div className="mt-2 space-y-1">
+                    {filteredPuzzles.map((p, i) => (
+                      <button
+                        key={p.id}
+                        onClick={() => setCurrentIdx(i)}
+                        className={`w-full rounded-lg px-3 py-2 text-left font-mono text-xs transition-colors ${t.ring} ${i === currentIdx ? '' : `${t.text3} ${t.hoverText} ${t.hoverBg}`}`}
+                        style={i === currentIdx ? { backgroundColor: 'rgba(212,160,23,0.12)', color: accentColor } : {}}
+                      >
+                        #{p.orderInBlock}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </aside>
+
+              <div className="flex w-full max-w-[560px] flex-col items-center gap-4">
+                <div className="flex w-full items-end justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className={`truncate font-mono text-[10px] ${t.text3}`}>{selectedBlock.name}</p>
+                    <h2 className={`mt-2 font-display text-3xl leading-none md:text-4xl ${t.text}`}>
+                      Puzzle #{currentPuzzle.orderInBlock}
+                    </h2>
+                  </div>
+                  <p className={`shrink-0 font-mono text-[11px] tabular-nums ${t.text3}`}>
+                    {currentIdx + 1} / {filteredPuzzles.length}
+                  </p>
+                </div>
+
+                <div className="w-full">
+                  <div className={`mb-3 flex items-center gap-2 font-mono text-[10px] ${t.text3}`}>
+                    <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: wrongFlash ? '#E74C3C' : accentColor }} />
+                    <span>{clampedPly === 0 ? 'Posición inicial' : `Jugada ${clampedPly} de ${maxPly}`}</span>
+                    {wrongFlash && <span style={{ color: '#E74C3C' }}>· incorrecta</span>}
+                    {opponentThinking && <span>· rival pensando…</span>}
+                  </div>
+                  <div className="board-shadow overflow-hidden rounded-sm">
+                    <Chessboard
+                      position={reviewPos?.fen ?? currentPuzzle.fen}
+                      boardOrientation={playerColor}
+                      customSquareStyles={reviewHighlights}
+                      arePiecesDraggable={interactiveMode}
+                      onPieceDrop={handlePieceDrop}
+                      customBoardStyle={{
+                        borderRadius: '2px',
+                        boxShadow: wrongFlash
+                          ? '0 0 0 4px rgba(239,68,68,0.7)'
+                          : `0 0 0 2px ${accentColor}55`,
+                      }}
+                      customDarkSquareStyle={{ backgroundColor: '#b58863' }}
+                      customLightSquareStyle={{ backgroundColor: '#f0d9b5' }}
+                      animationDuration={200}
+                    />
+                  </div>
+
+                  {currentMoveLabel && (
+                    <p className={`mt-3 text-center font-mono text-sm font-medium ${t.accentText}`}>
+                      {currentMoveLabel}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    onClick={() => setCurrentIdx(i => Math.max(0, i - 1))}
+                    disabled={currentIdx === 0}
+                    className={ghostBtn}
+                  >
+                    <ChevronLeftIcon />
+                    Anterior
+                  </button>
+                  <button
+                    onClick={() => setCurrentIdx(i => Math.min(filteredPuzzles.length - 1, i + 1))}
+                    disabled={currentIdx === filteredPuzzles.length - 1}
+                    className={ghostBtn}
+                  >
+                    Siguiente
+                    <ChevronRightIcon />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap justify-center gap-1.5 lg:hidden">
+                  {filteredPuzzles.map((p, i) => (
+                    <button
+                      key={p.id}
+                      onClick={() => setCurrentIdx(i)}
+                      className={`h-9 min-w-9 rounded-lg border px-2 font-mono text-xs transition-colors ${t.ring} ${i === currentIdx ? 'border-transparent' : `${t.border} ${t.text3} ${t.hoverText}`}`}
+                      style={i === currentIdx ? { backgroundColor: 'rgba(212,160,23,0.12)', color: accentColor } : {}}
+                    >
+                      {p.orderInBlock}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <aside className="w-full max-w-[560px] shrink-0 lg:sticky lg:top-32 lg:w-64">
+                <section className={`rounded-xl border ${t.border} ${t.bg2} p-6`}>
+                  <div className="flex items-center justify-between gap-4">
+                    <p className={`font-mono text-[10px] ${t.text3}`}>Revisión</p>
+                    <p className={`font-mono text-[11px] tabular-nums ${t.text3}`}>
+                      {clampedPly}/{maxPly}
+                    </p>
+                  </div>
+
+                  <h3 className={`mt-3 font-display text-2xl leading-tight ${t.text}`}>
+                    {clampedPly === 0 ? 'Posición inicial.' : currentMoveLabel || 'Posición inicial.'}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed" style={{ color: wrongFlash ? '#E74C3C' : undefined }}>
+                    <span className={wrongFlash ? '' : t.text2}>
+                      {wrongFlash
+                        ? 'Esa no es la jugada. Inténtalo de nuevo.'
+                        : opponentThinking
+                          ? 'La respuesta rival está en camino.'
+                          : 'Juega la solución en el tablero o avanza jugada a jugada.'}
+                    </span>
+                  </p>
+
+                  <div className={`mt-5 h-1 w-full overflow-hidden rounded-full ${t.track}`}>
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${reviewProgress}%`, backgroundColor: accentColor }}
+                    />
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between gap-2">
+                    <button
+                      onClick={() => stepPly(-1)}
+                      disabled={clampedPly === 0}
+                      aria-label="Retroceder jugada"
+                      title="Retroceder jugada"
+                      className={iconBtn}
+                    >
+                      <ChevronLeftIcon />
+                    </button>
+                    <span className={`font-mono text-xs tabular-nums ${t.text3}`}>
+                      {plyCount} {plyCount === 1 ? 'jugada' : 'jugadas'}
+                    </span>
+                    <button
+                      onClick={() => stepPly(1)}
+                      disabled={clampedPly === maxPly}
+                      aria-label="Siguiente jugada"
+                      title="Siguiente jugada"
+                      className={stepForwardBtn}
+                    >
+                      <ChevronRightIcon />
+                    </button>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button onClick={() => setReviewPly(0)} disabled={clampedPly === 0} className={`${ghostBtn} w-full px-3 text-xs`}>
+                      Inicio
+                    </button>
+                    <button onClick={() => setReviewPly(maxPly)} disabled={clampedPly === maxPly} className={`${ghostBtn} w-full px-3 text-xs`}>
+                      Final
+                    </button>
+                  </div>
+
+                  <div className={`mt-6 border-t ${t.border} pt-5`}>
+                    <button onClick={openInLichess} className={`${ghostBtn} w-full`}>
+                      <ExternalIcon />
+                      Abrir en Lichess
+                    </button>
+                    {copied && (
+                      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: '#5b8c3e' }}>
+                        <CheckIcon />
+                        Solución copiada — pégala en Lichess
+                      </p>
+                    )}
+                    <p className={`mt-2 text-xs leading-relaxed ${t.text3}`}>
+                      Abre la posición inicial y copia el PGN de la solución.
+                    </p>
+                  </div>
+                </section>
+              </aside>
+            </section>
+          )}
+        </div>
+      </main>
+      <SiteFooter />
     </div>
   )
 }
