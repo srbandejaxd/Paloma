@@ -38,6 +38,20 @@ function parseFenToPieces(fen: string): { white: string[]; black: string[] } {
 }
 
 type Phase = 'intro' | 'memorize' | 'input' | 'opponent' | 'correct' | 'wrong'
+type IconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
+
+const NAV_ITEMS: { path: string; label: string; icon: IconName }[] = [
+  { path: '/home', label: 'Home', icon: 'home' },
+  { path: '/cycles', label: 'Ciclos', icon: 'cycles' },
+  { path: '/solo', label: 'Solo', icon: 'solo' },
+  { path: '/puzzles', label: 'Puzzles', icon: 'puzzles' },
+  { path: '/vision', label: 'Visión', icon: 'vision' },
+  { path: '/history', label: 'Historial', icon: 'history' },
+  { path: '/leaderboard', label: 'Ranking', icon: 'ranking' },
+  { path: '/blind', label: 'Ciego', icon: 'blind' },
+  { path: '/openings', label: 'Aperturas', icon: 'openings' },
+  { path: '/endings', label: 'Finales', icon: 'endings' },
+]
 
 function SunIcon() {
   return (
@@ -59,18 +73,52 @@ function MoonIcon() {
   )
 }
 
-const NAV_ITEMS = [
-  { path: '/home', label: 'Home', icon: '🏠' },
-  { path: '/cycles', label: 'Ciclos', icon: '🕊️' },
-  { path: '/solo', label: 'Solo', icon: '⚡' },
-  { path: '/puzzles', label: 'Puzzles', icon: '📚' },
-  { path: '/vision', label: 'Visión', icon: '👁' },
-  { path: '/history', label: 'Historial', icon: '📋' },
-  { path: '/leaderboard', label: 'Ranking', icon: '🏆' },
-  { path: '/blind', label: 'Ciego', icon: '🎲' },
-  { path: '/openings', label: 'Aperturas', icon: '♟' },
-  { path: '/endings', label: 'Finales', icon: '♚' },
-]
+function Icon({ name, size = 15 }: { name: IconName; size?: number }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.6,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  } as const
+
+  switch (name) {
+    case 'home':
+      return <svg {...common}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+    case 'cycles':
+      return <svg {...common}><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>
+    case 'openings':
+      return <svg {...common}><circle cx="12" cy="5.5" r="2.5"/><path d="M10.3 9h3.4L15 15H9l1.3-6Z"/><path d="M8 15h8l1.2 3H6.8L8 15Z"/><path d="M5.5 21h13"/></svg>
+    case 'endings':
+      return <svg {...common}><path d="M4 18h16"/><path d="M5 8.5l3.2 2.7L12 4l3.8 7.2L19 8.5V17H5V8.5Z"/></svg>
+    case 'solo':
+      return <svg {...common}><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+    case 'puzzles':
+      return <svg {...common}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    case 'vision':
+      return <svg {...common}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+    case 'blind':
+      return <svg {...common}><path d="m3 3 18 18"/><path d="M10.6 6.2A11 11 0 0 1 12 6c6.5 0 10 6 10 6a17.7 17.7 0 0 1-3.2 3.8"/><path d="M6.6 6.6C3.6 8.4 2 12 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/></svg>
+    case 'history':
+      return <svg {...common}><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+    case 'ranking':
+      return <svg {...common}><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/></svg>
+    default:
+      return null
+  }
+}
+
+function CheckIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+  )
+}
 
 export default function BlindChess() {
   const { user, logout } = useAuth()
@@ -101,6 +149,46 @@ export default function BlindChess() {
     const next = !dark
     setDark(next)
     localStorage.setItem('wp_theme', next ? 'dark' : 'light')
+  }
+
+  function stopTimer() {
+    if (timerRef.current) {
+      clearInterval(timerRef.current)
+      timerRef.current = null
+    }
+  }
+
+  function focusInputSoon() {
+    setTimeout(() => inputRef.current?.focus(), 100)
+  }
+
+  function goToInput() {
+    setPhase('input')
+    focusInputSoon()
+  }
+
+  function finishOpponentPhase() {
+    stopTimer()
+    setOpponentMove(null)
+    if (puzzle && solutionIndex + 2 < puzzle.solution.length) {
+      setSolutionIndex(si => si + 2)
+      goToInput()
+    } else {
+      void handleAdvance()
+    }
+  }
+
+  function answerNow() {
+    if (phase === 'memorize') {
+      stopTimer()
+      setTimeLeft(0)
+      goToInput()
+      return
+    }
+    if (phase === 'opponent') {
+      setOpponentTimeLeft(0)
+      finishOpponentPhase()
+    }
   }
 
   const loadPuzzle = useCallback(async () => {
@@ -142,15 +230,14 @@ export default function BlindChess() {
     timerRef.current = setInterval(() => {
       setTimeLeft(prev => {
         if (prev <= 1) {
-          clearInterval(timerRef.current!)
-          setPhase('input')
-          setTimeout(() => inputRef.current?.focus(), 100)
+          stopTimer()
+          goToInput()
           return 0
         }
         return prev - 1
       })
     }, 1000)
-    return () => clearInterval(timerRef.current!)
+    return () => stopTimer()
   }, [phase])
 
   // Timer movimiento rival
@@ -160,21 +247,15 @@ export default function BlindChess() {
     timerRef.current = setInterval(() => {
       setOpponentTimeLeft(prev => {
         if (prev <= 1) {
-          clearInterval(timerRef.current!)
-          setOpponentMove(null)
-          if (puzzle && solutionIndex + 2 < puzzle.solution.length) {
-            setSolutionIndex(si => si + 2)
-            setPhase('input')
-            setTimeout(() => inputRef.current?.focus(), 100)
-          } else {
-            handleAdvance()
-          }
+          finishOpponentPhase()
           return 0
         }
         return prev - 1
       })
     }, 1000)
-    return () => clearInterval(timerRef.current!)
+    return () => stopTimer()
+    // finishOpponentPhase usa el estado al entrar en la fase; no reiniciar el timer si cambia.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase])
 
   async function handleAdvance() {
@@ -227,7 +308,7 @@ export default function BlindChess() {
         setPhase('input')
         setError(null)
         setInputValue('')
-        setTimeout(() => inputRef.current?.focus(), 100)
+        focusInputSoon()
       }, 2000)
       return
     }
@@ -246,59 +327,80 @@ export default function BlindChess() {
       setOpponentMove(rivalSAN)
       setPhase('opponent')
     } else {
-      handleAdvance()
+      void handleAdvance()
     }
   }
 
-  // THEME
+  function startPuzzle() {
+    setPhase('memorize')
+    setTimeLeft(MEMORIZE_SECONDS)
+    setSolutionIndex(0)
+    setInputValue('')
+    setError(null)
+    setOpponentMove(null)
+  }
+
+  // THEME TOKENS
   const t = dark ? {
     bg: 'bg-[#0A0A0F]', bg2: 'bg-[#12121A]', bg3: 'bg-[#1C1C28]',
-    border: 'border-[#1F1F2E]', borderLight: 'border-[#2A2A3A]',
+    border: 'border-[#252535]', borderLight: 'border-[#2A2A3A]',
     text: 'text-[#E8E6E0]', text2: 'text-[#B8B5AC]', text3: 'text-[#7A776E]',
-    accent: 'text-[#D4A017]', accentBg: 'bg-[#D4A017]',
-    inputBg: 'bg-[#12121A] border-[#1F1F2E] text-[#E8E6E0]',
-    track: 'bg-[#1F1F2E]',
+    accentText: 'text-[#D4A017]', accentBg: 'bg-[#D4A017]', accentInk: 'text-[#0A0A0F]',
+    inputBg: 'bg-[#12121A] border-[#252535] text-[#E8E6E0] placeholder:text-[#7A776E]',
+    track: 'bg-[#252535]',
+    hoverText: 'hover:text-[#E8E6E0]',
+    hoverBg: 'hover:bg-[#12121A]',
+    ring: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]',
   } : {
-    bg: 'bg-[#FAFAF7]', bg2: 'bg-[#F3EFE7]', bg3: 'bg-[#EDE8DF]',
-    border: 'border-[#E5DFD5]', borderLight: 'border-[#D9D2C8]',
+    bg: 'bg-[#F5F0E8]', bg2: 'bg-[#EDE8DF]', bg3: 'bg-[#E2DBD0]',
+    border: 'border-[#D4CABF]', borderLight: 'border-[#D9D2C8]',
     text: 'text-[#1A1814]', text2: 'text-[#4A4640]', text3: 'text-[#8A8478]',
-    accent: 'text-[#A07810]', accentBg: 'bg-[#A07810]',
-    inputBg: 'bg-[#F3EFE7] border-[#E5DFD5] text-[#1A1814]',
-    track: 'bg-[#E5DFD5]',
+    accentText: 'text-[#A07810]', accentBg: 'bg-[#A07810]', accentInk: 'text-[#F5F0E8]',
+    inputBg: 'bg-[#F5F0E8] border-[#D4CABF] text-[#1A1814] placeholder:text-[#8A8478]',
+    track: 'bg-[#D4CABF]',
+    hoverText: 'hover:text-[#1A1814]',
+    hoverBg: 'hover:bg-[#EDE8DF]',
+    ring: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A07810]',
   }
   const accentColor = dark ? '#D4A017' : '#A07810'
+  const primaryBtn = `inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold ${t.accentBg} ${t.accentInk} transition-opacity hover:opacity-90 disabled:opacity-50 ${t.ring}`
 
-  // Navbar compartida
   function Nav() {
     return (
-      <nav className={`sticky top-0 z-50 ${t.bg2} ${t.border} border-b backdrop-blur-xl bg-opacity-95 transition-colors duration-300`}>
-        <div className="max-w-7xl mx-auto px-6 py-5">
-          <div className="flex items-start justify-between mb-6">
-            <div>
-              <p className={`text-xs uppercase tracking-[0.15em] ${t.text3} mb-1`}>Bienvenido de vuelta</p>
-              <h1 className={`text-3xl font-bold ${t.text} leading-none`} style={{ letterSpacing: '-0.02em' }}>{user?.nickname}</h1>
+      <nav className={`sticky top-0 z-50 ${t.bg2} border-b ${t.border} backdrop-blur-xl transition-colors duration-300`}>
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex items-center justify-between gap-4 py-4">
+            <div className="flex items-baseline gap-2.5 min-w-0">
+              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: accentColor }} />
+              <span className={`font-display text-xl leading-none ${t.text}`}>Woodpecker</span>
+              <span className={`hidden sm:inline font-mono text-[10px] ${t.text3}`}>panel de entrenamiento</span>
             </div>
-            <button onClick={toggleTheme} className={`flex items-center justify-center w-10 h-10 rounded-lg ${t.bg3} ${t.border} border transition-all hover:scale-105 ${t.text3}`}>
+            <button
+              onClick={toggleTheme}
+              aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+              title={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${t.bg3} ${t.border} ${t.text3} ${t.hoverText} ${t.ring}`}
+            >
               {dark ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
-          <div className="flex items-center gap-0 overflow-x-auto pb-2">
+          <div className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {NAV_ITEMS.map((item, idx) => {
               const isActive = location.pathname === item.path
               return (
-                <div key={item.path} className="flex items-center">
+                <div key={item.path} className="flex items-center shrink-0">
                   <button
                     onClick={() => navigate(item.path)}
-                    className={`px-4 py-2 flex items-center gap-2 text-sm font-medium transition-all relative group ${isActive ? t.text : `${t.text2} hover:${t.text}`}`}
+                    className={`relative flex items-center gap-2 px-3.5 py-2 text-sm font-medium transition-colors ${t.ring} ${isActive ? t.text : `${t.text3} ${t.hoverText}`}`}
                   >
-                    <span className="text-lg">{item.icon}</span>
+                    <Icon name={item.icon} size={15} />
                     <span className="whitespace-nowrap">{item.label}</span>
-                    <div
-                      className={`absolute bottom-0 left-0 right-0 h-0.5 transition-all ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`}
+                    <span
+                      className={`absolute bottom-0 left-2 right-2 h-0.5 rounded-full transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}`}
                       style={{ backgroundColor: accentColor }}
                     />
                   </button>
-                  {idx < NAV_ITEMS.length - 1 && <div className={`w-px h-4 ${t.borderLight}`} />}
+                  {idx < NAV_ITEMS.length - 1 && <span className={`w-px h-3 ${t.track}`} />}
                 </div>
               )
             })}
@@ -308,99 +410,112 @@ export default function BlindChess() {
     )
   }
 
-  // ── INTRO SCREEN ────────────────────────────────────────────────────────────
-  if ((phase as string) === 'intro' || (loading && (phase as string)=== 'intro')) {
+  function SiteFooter() {
     return (
-      <div className={`min-h-screen ${t.bg} transition-colors duration-300`}>
+      <footer className={`border-t ${t.border}`}>
+        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+            <span className={`font-display text-lg leading-none ${t.text}`}>Woodpecker</span>
+          </div>
+          <p className={`font-mono text-[10px] ${t.text3}`}>Ciego · entrenamiento sin tablero</p>
+          <button
+            onClick={() => { logout(); navigate('/') }}
+            className={`self-start sm:self-auto text-xs ${t.text3} ${t.hoverText} transition-colors ${t.ring}`}
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </footer>
+    )
+  }
+
+  // ── INTRO SCREEN ────────────────────────────────────────────────────────────
+  if (phase === 'intro') {
+    return (
+      <div className={`min-h-screen ${t.bg} ${t.text} flex flex-col transition-colors duration-300`}>
         <Nav />
-        <div className="max-w-3xl mx-auto px-6 py-20">
-          <div className="mb-12">
-            <p className={`text-sm uppercase tracking-[0.15em] ${t.text3} mb-3`}>Modo entrenamiento</p>
-            <h2 className={`text-5xl font-bold ${t.text} leading-none mb-6`} style={{ letterSpacing: '-0.02em' }}>
-              Ajedrez Ciego 🎲
-            </h2>
-            <p className={`text-lg ${t.text2} leading-relaxed max-w-xl`}>
-              Entrena tu visión del tablero resolviendo posiciones sin ver las piezas. Solo tienes la lista de piezas y sus coordenadas.
-            </p>
-          </div>
-
-          {/* Cómo funciona */}
-          <div className={`rounded-xl ${t.bg2} ${t.border} border p-8 mb-8`}>
-            <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-6`}>Cómo funciona</p>
-            <div className="space-y-5">
-              {[
-                { n: '1', title: 'Memoriza la posición', desc: `Tienes ${MEMORIZE_SECONDS} segundos para recordar dónde está cada pieza. El tablero aparece vacío, solo ves coordenadas.` },
-                { n: '2', title: 'Escribe tu movimiento', desc: 'Cuando el tiempo se acabe, escribe el mejor movimiento en notación algebraica estándar (ej. Dh5+, Nf3, O-O).' },
-                { n: '3', title: 'Respuesta rival', desc: 'Si hay respuesta del rival, verás su movimiento durante unos segundos antes de continuar.' },
-                { n: '4', title: 'Avanza', desc: 'Completa toda la secuencia para pasar al siguiente puzzle. Los puzzles se desbloquean en orden.' },
-              ].map(step => (
-                <div key={step.n} className="flex gap-4">
-                  <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5"
-                    style={{ backgroundColor: `${accentColor}20`, color: accentColor }}
-                  >
-                    {step.n}
-                  </div>
-                  <div>
-                    <p className={`font-bold ${t.text} mb-1`}>{step.title}</p>
-                    <p className={`text-sm ${t.text2} leading-relaxed`}>{step.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Notación soportada */}
-          <div className={`rounded-xl ${t.bg2} ${t.border} border p-6 mb-10`}>
-            <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-4`}>Notación aceptada</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {[
-                { es: 'D / Dama', en: '= Q (Reina)' },
-                { es: 'T / Torre', en: '= R (Rook)' },
-                { es: 'A / Alfil', en: '= B (Bishop)' },
-                { es: 'C / Caballo', en: '= N (Knight)' },
-                { es: 'R / Rey', en: '= K (King)' },
-                { es: 'O-O / O-O-O', en: 'Enroque' },
-              ].map(n => (
-                <div key={n.es} className={`rounded-lg ${t.bg3} px-3 py-2`}>
-                  <p className={`text-sm font-bold ${t.text}`}>{n.es}</p>
-                  <p className={`text-xs ${t.text3}`}>{n.en}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {puzzle && (
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => {
-                  setPhase('memorize')
-                  setTimeLeft(MEMORIZE_SECONDS)
-                  setSolutionIndex(0)
-                  setInputValue('')
-                  setError(null)
-                  setOpponentMove(null)
-                }}
-                className="px-10 py-4 rounded-xl font-bold text-sm tracking-widest uppercase text-white transition-all hover:opacity-90 hover:shadow-lg hover:scale-105"
-                style={{ backgroundColor: accentColor }}
-              >
-                Comenzar
-              </button>
-              <div className={`text-sm ${t.text3}`}>
-                Puzzle {puzzle.currentNumber} / {puzzle.total}
+        <main className="flex-1">
+          <div className="max-w-6xl mx-auto px-6 py-14 md:py-20">
+            <section>
+              <p className={`font-mono text-[11px] ${t.text3}`}>Entrenamiento sin tablero</p>
+              <h1 className={`mt-5 font-display text-6xl sm:text-7xl md:text-8xl leading-[0.92] tracking-[-0.02em] ${t.text}`}>
+                Ajedrez ciego.
+              </h1>
+              <p className={`mt-7 max-w-2xl text-base md:text-lg leading-relaxed ${t.text2}`}>
+                Entrena tu visión del tablero resolviendo posiciones sin ver las piezas.
+                Solo tienes la lista de piezas y sus coordenadas.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <button
+                  onClick={startPuzzle}
+                  disabled={!puzzle || loading}
+                  className={primaryBtn}
+                >
+                  Comenzar
+                </button>
+                {puzzle ? (
+                  <p className={`font-mono text-[11px] ${t.text3}`}>
+                    Puzzle {puzzle.currentNumber} de {puzzle.total}
+                  </p>
+                ) : (
+                  <p className={`font-mono text-[11px] ${t.text3}`}>{loading ? 'Cargando puzzle…' : 'Sin puzzle disponible'}</p>
+                )}
               </div>
-            </div>
-          )}
-          {loading && <p className={`text-sm ${t.text3}`}>Cargando puzzle...</p>}
-        </div>
+            </section>
 
-        <div className={`${t.bg2} ${t.border} border-t mt-16`}>
-          <div className="max-w-7xl mx-auto px-6 py-6 flex justify-end">
-            <button onClick={logout} className={`px-5 py-2 rounded-lg ${t.bg3} ${t.border} border text-sm font-medium ${t.text3} hover:${t.text} transition-all`}>
-              Cerrar sesión
-            </button>
+            <section className="mt-14 md:mt-20 grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
+              <div>
+                <div className={`flex items-baseline justify-between gap-4 border-b ${t.border} pb-3`}>
+                  <h2 className={`font-display text-2xl md:text-3xl ${t.text}`}>Cómo funciona</h2>
+                  <span className={`font-mono text-[10px] ${t.text3}`}>4 pasos</span>
+                </div>
+                <div className={`border-b ${t.border}`}>
+                  {[
+                    { n: '01', title: 'Memoriza la posición', desc: `Tienes ${MEMORIZE_SECONDS} segundos para recordar dónde está cada pieza. El tablero está vacío: solo ves coordenadas. Si lo tienes claro antes, pulsa «Contestar ya».` },
+                    { n: '02', title: 'Escribe tu movimiento', desc: 'Al acabar el tiempo —o al pulsar «Contestar ya»— escribe la mejor jugada en notación algebraica (Dh5+, Cf3, O-O).' },
+                    { n: '03', title: 'Respuesta rival', desc: 'Si el rival responde, verás su jugada. Puedes responder en cuanto la tengas memorizada, sin esperar al final.' },
+                    { n: '04', title: 'Completa la secuencia', desc: 'Resuelve todas las jugadas de la línea para avanzar al siguiente puzzle. Los puzzles se desbloquean en orden.' },
+                  ].map(step => (
+                    <div key={step.n} className={`flex gap-5 border-b last:border-0 ${t.border} py-6`}>
+                      <span className={`font-mono text-[11px] ${t.accentText} pt-1`}>{step.n}</span>
+                      <div>
+                        <h3 className={`font-display text-xl leading-tight ${t.text}`}>{step.title}</h3>
+                        <p className={`mt-2 text-sm leading-relaxed ${t.text2}`}>{step.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className={`flex items-baseline justify-between gap-4 border-b ${t.border} pb-3`}>
+                  <h2 className={`font-display text-2xl md:text-3xl ${t.text}`}>Notación</h2>
+                  <span className={`font-mono text-[10px] ${t.text3}`}>ES / EN</span>
+                </div>
+                <div className={`border-b ${t.border}`}>
+                  {[
+                    { es: 'D · Dama', en: 'Q' },
+                    { es: 'T · Torre', en: 'R' },
+                    { es: 'A · Alfil', en: 'B' },
+                    { es: 'C · Caballo', en: 'N' },
+                    { es: 'R · Rey', en: 'K' },
+                    { es: 'O-O · Enroque', en: 'O-O-O' },
+                  ].map(item => (
+                    <div key={item.es} className={`flex items-center justify-between gap-4 border-b last:border-0 ${t.border} py-3`}>
+                      <span className={`text-sm ${t.text2}`}>{item.es}</span>
+                      <span className={`font-mono text-sm ${t.text}`}>{item.en}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className={`mt-4 text-xs leading-relaxed ${t.text3}`}>
+                  Puedes escribir en notación española o inglesa. Los símbolos de jaque y mate son opcionales.
+                </p>
+              </div>
+            </section>
           </div>
-        </div>
+        </main>
+        <SiteFooter />
       </div>
     )
   }
@@ -408,8 +523,11 @@ export default function BlindChess() {
   // ── PUZZLE SCREEN ───────────────────────────────────────────────────────────
   if (!puzzle || !game) {
     return (
-      <div className={`min-h-screen ${t.bg} flex items-center justify-center`}>
-        <p className={`${t.text3} text-sm`}>Cargando puzzle...</p>
+      <div className={`min-h-screen ${t.bg} ${t.text} flex flex-col transition-colors duration-300`}>
+        <Nav />
+        <main className="flex flex-1 items-center justify-center px-6">
+          <p className={`font-mono text-[11px] ${t.text3}`}>Cargando puzzle…</p>
+        </main>
       </div>
     )
   }
@@ -418,173 +536,209 @@ export default function BlindChess() {
   const playerColor = puzzle.fen.split(' ')[1] === 'w' ? 'Blancas' : 'Negras'
   const rivalColor = playerColor === 'Blancas' ? 'Negras' : 'Blancas'
   const activeTimer = phase === 'memorize' ? timeLeft : opponentTimeLeft
-  const timerWarning = activeTimer <= 10
+  const timerWarning = activeTimer <= 10 && (phase === 'memorize' || phase === 'opponent')
+  const timerProgress = Math.max(0, Math.min(100, (activeTimer / MEMORIZE_SECONDS) * 100))
+  const moveNumber = Math.floor(solutionIndex / 2) + 1
+  const progress = puzzle.total > 0 ? Math.min(100, (puzzle.currentNumber / puzzle.total) * 100) : 0
 
   return (
-    <div className={`min-h-screen ${t.bg} flex flex-col transition-colors duration-300`}>
+    <div className={`min-h-screen ${t.bg} ${t.text} flex flex-col transition-colors duration-300`}>
       <Nav />
-
-      {/* Barra de progreso */}
-      <div className={`h-1 ${t.track}`}>
-        <div
-          className="h-full transition-all duration-300"
-          style={{ width: `${(puzzle.currentNumber / puzzle.total) * 100}%`, backgroundColor: accentColor }}
-        />
-      </div>
-
-      <div className="max-w-6xl mx-auto w-full px-6 py-10 flex flex-col lg:flex-row gap-10 items-start">
-
-        {/* Tablero vacío — más grande */}
-        <div className="flex flex-col items-center gap-4 flex-shrink-0">
-          <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold`}>Tablero</p>
-          <div className={`rounded-xl overflow-hidden border ${t.border}`} style={{ width: 480, height: 480 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', width: 480, height: 480 }}>
-              {Array.from({ length: 64 }).map((_, i) => {
-                const row = Math.floor(i / 8)
-                const col = i % 8
-                const isDark = (row + col) % 2 === 1
-                return (
-                  <div
-                    key={i}
-                    style={{
-                      width: 60, height: 60,
-                      backgroundColor: isDark ? '#b58863' : '#f0d9b5',
-                    }}
-                  />
-                )
-              })}
+      <main className="flex-1">
+        <div className="max-w-6xl mx-auto w-full px-6 py-8 md:py-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className={`font-mono text-[10px] ${t.text3}`}>Ajedrez ciego</p>
+              <h1 className={`mt-3 font-display text-4xl md:text-5xl leading-[0.95] tracking-[-0.02em] ${t.text}`}>
+                {phase === 'memorize' ? 'Memoriza.' : phase === 'opponent' ? 'Respuesta rival.' : phase === 'correct' ? 'Correcto.' : 'Tu turno.'}
+              </h1>
             </div>
-          </div>
-          <p className={`text-sm font-semibold ${t.text2}`}>Juegas con <span style={{ color: accentColor }}>{playerColor}</span></p>
-          <p className={`text-xs ${t.text3}`}>Puzzle {puzzle.currentNumber} / {puzzle.total}</p>
-          <div className={`rounded-xl ${t.bg2} ${t.border} border px-5 py-3 flex items-center justify-between w-full`}>
-            <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold`}>Puzzle</p>
-            <p className={`text-2xl font-bold ${t.text}`} style={{ letterSpacing: '-0.02em' }}>
-    {puzzle.currentNumber} <span className={`text-lg ${t.text3}`}>/ {puzzle.total}</span>
+            <p className={`font-mono text-[11px] tabular-nums ${t.text3}`}>
+              Puzzle {puzzle.currentNumber} de {puzzle.total}
             </p>
           </div>
-        </div>
 
-        {/* Panel lateral */}
-        <div className="flex-1 space-y-6 min-w-0">
+          <div className={`mt-6 h-0.5 w-full overflow-hidden rounded-full ${t.track}`}>
+            <div className="h-full rounded-full transition-all duration-300" style={{ width: `${progress}%`, backgroundColor: accentColor }} />
+          </div>
 
-          {/* Timer visible cuando corre */}
-          {(phase === 'memorize' || phase === 'opponent') && (
-            <div className={`rounded-xl ${t.bg2} ${t.border} border p-6 flex items-center justify-between`}>
-              <div>
-                <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-1`}>
-                  {phase === 'memorize' ? 'Tiempo para memorizar' : `Movimiento de ${rivalColor}`}
+          <div className="mt-10 flex flex-col gap-10 lg:flex-row lg:items-start">
+            <div className="order-2 w-full max-w-[480px] shrink-0 lg:order-1">
+              <div className={`aspect-square w-full overflow-hidden rounded-xl border ${t.border}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)' }}>
+                {Array.from({ length: 64 }).map((_, i) => {
+                  const row = Math.floor(i / 8)
+                  const col = i % 8
+                  const isDark = (row + col) % 2 === 1
+                  const rank = 8 - row
+                  const file = 'abcdefgh'[col]
+                  const labelColor = isDark ? '#f0d9b5' : '#b58863'
+                  return (
+                    <div
+                      key={i}
+                      className="relative aspect-square"
+                      style={{ backgroundColor: isDark ? '#b58863' : '#f0d9b5' }}
+                    >
+                      {col === 0 && (
+                        <span className="absolute left-1 top-1 font-mono text-[9px] leading-none" style={{ color: labelColor }}>{rank}</span>
+                      )}
+                      {row === 7 && (
+                        <span className="absolute bottom-1 right-1 font-mono text-[9px] leading-none" style={{ color: labelColor }}>{file}</span>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-4">
+                <p className={`inline-flex items-center gap-2 font-mono text-[11px] ${t.text2}`}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+                  Juegas con {playerColor}
                 </p>
-                <p className={`text-sm ${t.text2}`}>
-                  {phase === 'memorize' ? 'Recuerda las posiciones de las piezas' : 'Memoriza la respuesta rival'}
-                </p>
-              </div>
-              <div
-                className="text-5xl font-bold font-mono w-20 text-right"
-                style={{ color: timerWarning ? '#E74C3C' : accentColor }}
-              >
-                {activeTimer}
+                <p className={`font-mono text-[11px] tabular-nums ${t.text3}`}>{puzzle.currentNumber} / {puzzle.total}</p>
               </div>
             </div>
-          )}
 
-          {/* Posiciones — solo visibles durante memorización */}
-          {(phase === 'memorize' || phase === 'input' || phase === 'wrong') && (
-            <div
-              className={`rounded-xl ${t.bg2} ${t.border} border p-6 transition-opacity duration-500`}
-              style={{ opacity: phase === 'memorize' ? 1 : 0, pointerEvents: phase === 'memorize' ? 'auto' : 'none' }}
-            >
-              <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-4`}>Posición de las piezas</p>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-xs font-bold mb-2" style={{ color: accentColor }}>♔ Blancas</p>
-                  <div className="flex flex-wrap gap-2">
-                    {pieces.white.map((p, i) => (
-                      <span key={i} className={`text-xs font-mono ${t.bg3} ${t.border} border px-2.5 py-1.5 rounded-lg ${t.text}`}>{p}</span>
-                    ))}
+            <div className="order-1 min-w-0 flex-1 space-y-6 lg:order-2 lg:max-w-[620px]">
+              {(phase === 'memorize' || phase === 'opponent') && (
+                <section className={`rounded-xl border ${t.border} ${t.bg2} p-6`}>
+                  <div className="flex items-start justify-between gap-6">
+                    <div>
+                      <p className={`font-mono text-[10px] ${t.text3}`}>
+                        {phase === 'memorize' ? 'Memorizando' : `Respuesta de ${rivalColor}`}
+                      </p>
+                      <p className={`mt-2 text-sm leading-relaxed ${t.text2}`}>
+                        {phase === 'memorize'
+                          ? 'Recuerda la posición antes de responder.'
+                          : 'Memoriza la jugada rival antes de continuar.'}
+                      </p>
+                    </div>
+                    <p
+                      className="font-mono text-4xl leading-none tabular-nums"
+                      style={{ color: timerWarning ? '#E74C3C' : accentColor }}
+                    >
+                      {activeTimer}
+                    </p>
                   </div>
-                </div>
-                <div>
-                  <p className={`text-xs font-bold ${t.text3} mb-2`}>♚ Negras</p>
-                  <div className="flex flex-wrap gap-2">
-                    {pieces.black.map((p, i) => (
-                      <span key={i} className={`text-xs font-mono ${t.bg3} ${t.border} border px-2.5 py-1.5 rounded-lg ${t.text}`}>{p}</span>
-                    ))}
+
+                  {phase === 'opponent' && opponentMove && (
+                    <p className="mt-5 font-mono text-5xl leading-none" style={{ color: accentColor }}>{opponentMove}</p>
+                  )}
+
+                  <div className={`mt-5 h-1 w-full overflow-hidden rounded-full ${t.track}`}>
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${timerProgress}%`, backgroundColor: timerWarning ? '#E74C3C' : accentColor }}
+                    />
                   </div>
-                </div>
-              </div>
-            </div>
-          )}
 
-          {/* Movimiento rival */}
-          {phase === 'opponent' && opponentMove && (
-            <div className={`rounded-xl ${t.bg2} ${t.border} border p-6`}>
-              <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-3`}>Respuesta de {rivalColor}</p>
-              <p className="text-5xl font-bold font-mono mb-3" style={{ color: accentColor }}>{opponentMove}</p>
-              <p className={`text-sm ${t.text3}`}>Memoriza este movimiento antes de continuar...</p>
-            </div>
-          )}
-
-          {/* Input de movimiento */}
-          {(phase === 'input' || phase === 'wrong') && (
-            <div className={`rounded-xl ${t.bg2} ${t.border} border p-6 space-y-4`}>
-              <div>
-                <p className={`text-xs uppercase tracking-widest ${t.text3} font-semibold mb-1`}>Tu movimiento</p>
-                <p className={`text-sm ${t.text2}`}>{playerColor} — jugada {Math.floor(solutionIndex / 2) + 1}</p>
-              </div>
-
-              {error && (
-                <div className="px-4 py-3 rounded-lg border text-sm font-semibold"
-                  style={{ backgroundColor: 'rgba(231,76,60,0.08)', borderColor: 'rgba(231,76,60,0.3)', color: '#E74C3C' }}>
-                  {error}
-                </div>
+                  <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <button onClick={answerNow} className={`${primaryBtn} shrink-0`}>
+                      {phase === 'memorize' ? 'Contestar ya' : 'Responder ya'}
+                    </button>
+                    <p className={`text-xs leading-relaxed ${t.text3}`}>
+                      Detiene el temporizador y abre tu respuesta.
+                    </p>
+                  </div>
+                </section>
               )}
 
-              <div className="flex gap-3">
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={inputValue}
-                  onChange={e => { setInputValue(e.target.value); setError(null) }}
-                  onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-                  placeholder="ej. Dh5+, Nf3, O-O"
-                  className={`flex-1 px-4 py-3 rounded-xl border focus:outline-none font-mono text-sm transition-colors ${t.inputBg}`}
-                  style={{ borderColor: dark ? '#1F1F2E' : '#E5DFD5' }}
-                  disabled={phase === 'wrong'}
-                  autoComplete="off"
-                />
-                <button
-                  onClick={handleSubmit}
-                  disabled={phase === 'wrong'}
-                  className="px-6 py-3 rounded-xl font-bold text-sm text-white transition-all hover:opacity-90 disabled:opacity-50"
-                  style={{ backgroundColor: accentColor }}
-                >
-                  OK
-                </button>
-              </div>
-              <p className={`text-xs ${t.text3}`}>Notación algebraica estándar. Enter para confirmar.</p>
-            </div>
-          )}
+              {phase === 'memorize' && (
+                <section className={`rounded-xl border ${t.border} ${t.bg2} p-6`}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h2 className={`font-display text-2xl ${t.text}`}>Posiciones</h2>
+                    <span className={`font-mono text-[10px] ${t.text3}`}>Sin tablero</span>
+                  </div>
+                  <div className={`mt-5 space-y-5 border-t ${t.border} pt-5`}>
+                    <div>
+                      <p className={`flex items-center gap-2 font-mono text-[10px] ${t.accentText}`}>
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+                        Blancas
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {pieces.white.map((p, i) => (
+                          <span key={i} className={`rounded-lg border ${t.bg3} ${t.border} px-2.5 py-1.5 font-mono text-xs ${t.text}`}>{p}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <p className={`font-mono text-[10px] ${t.text3}`}>Negras</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {pieces.black.map((p, i) => (
+                          <span key={i} className={`rounded-lg border ${t.bg3} ${t.border} px-2.5 py-1.5 font-mono text-xs ${t.text}`}>{p}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
 
-          {/* Correcto */}
-          {phase === 'correct' && (
-            <div className={`rounded-xl ${t.bg2} border p-8 text-center`} style={{ borderColor: '#27ae60' }}>
-              <div className="text-5xl mb-3">✅</div>
-              <p className="text-lg font-bold text-green-400">¡Correcto!</p>
-              <p className={`text-sm ${t.text3} mt-1`}>Cargando siguiente puzzle...</p>
-            </div>
-          )}
+              {(phase === 'input' || phase === 'wrong') && (
+                <section className={`rounded-xl border ${t.border} ${t.bg2} p-6`}>
+                  <p className={`font-mono text-[10px] ${t.text3}`}>Tu movimiento</p>
+                  <h2 className={`mt-2 font-display text-2xl ${t.text}`}>
+                    {playerColor} · jugada {moveNumber}
+                  </h2>
 
-          {/* Info extra durante memorización */}
-          {phase === 'memorize' && (
-            <div className={`rounded-xl ${t.bg3} ${t.border} border px-5 py-4`}>
-              <p className={`text-xs ${t.text3} leading-relaxed`}>
-                💡 Cuando el tiempo termine deberás escribir el mejor movimiento en notación algebraica sin ver las piezas.
-              </p>
+                  {error && (
+                    <div
+                      className="mt-4 rounded-lg border px-4 py-3 text-sm font-medium"
+                      style={{ backgroundColor: 'rgba(231,76,60,0.08)', borderColor: 'rgba(231,76,60,0.3)', color: '#E74C3C' }}
+                    >
+                      {error}
+                    </div>
+                  )}
+
+                  <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={inputValue}
+                      onChange={e => { setInputValue(e.target.value); setError(null) }}
+                      onKeyDown={e => e.key === 'Enter' && handleSubmit()}
+                      placeholder="ej. Dh5+, Cf3, O-O"
+                      className={`min-w-0 flex-1 rounded-lg border px-4 py-3 font-mono text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
+                      disabled={phase === 'wrong'}
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                    />
+                    <button
+                      onClick={handleSubmit}
+                      disabled={phase === 'wrong'}
+                      className={`${primaryBtn} shrink-0`}
+                    >
+                      Responder
+                    </button>
+                  </div>
+                  <p className={`mt-3 text-xs leading-relaxed ${t.text3}`}>
+                    Notación algebraica en español o inglés. Enter para confirmar.
+                  </p>
+                </section>
+              )}
+
+              {phase === 'correct' && (
+                <section className={`rounded-xl border p-6 ${t.bg2}`} style={{ borderColor: 'rgba(39,174,96,0.55)' }}>
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full text-white" style={{ backgroundColor: '#27ae60' }}>
+                      <CheckIcon />
+                    </span>
+                    <div>
+                      <h2 className="font-display text-2xl" style={{ color: '#27ae60' }}>Correcto.</h2>
+                      <p className={`mt-1 text-sm ${t.text2}`}>Cargando siguiente puzzle…</p>
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {phase === 'memorize' && (
+                <p className={`text-xs leading-relaxed ${t.text3}`}>
+                  Cuando el tiempo termine deberás escribir el mejor movimiento sin ver las piezas.
+                  Si ya lo tienes claro, pulsa «Contestar ya».
+                </p>
+              )}
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }
