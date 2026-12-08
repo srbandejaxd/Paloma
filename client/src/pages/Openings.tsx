@@ -13,18 +13,153 @@ import type { Arrow } from 'react-chessboard/dist/chessboard/types'
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 
-const NAV_ITEMS = [
-  { path: '/home',        label: 'Home',      icon: '🏠' },
-  { path: '/cycles',      label: 'Ciclos',    icon: '🕊️' },
-  { path: '/solo',        label: 'Solo',      icon: '⚡' },
-  { path: '/puzzles',     label: 'Puzzles',   icon: '📚' },
-  { path: '/vision',      label: 'Visión',    icon: '👁' },
-  { path: '/history',     label: 'Historial', icon: '📋' },
-  { path: '/leaderboard', label: 'Ranking',   icon: '🏆' },
-  { path: '/blind',       label: 'Ciego',     icon: '🎲' },
-  { path: '/openings',    label: 'Aperturas', icon: '♟' },
-  { path: '/endings',    label: 'Finales',   icon: '♚' },
+type IconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
+
+const NAV_ITEMS: { path: string; label: string; icon: IconName }[] = [
+  { path: '/home', label: 'Home', icon: 'home' },
+  { path: '/cycles', label: 'Ciclos', icon: 'cycles' },
+  { path: '/solo', label: 'Solo', icon: 'solo' },
+  { path: '/puzzles', label: 'Puzzles', icon: 'puzzles' },
+  { path: '/vision', label: 'Visión', icon: 'vision' },
+  { path: '/history', label: 'Historial', icon: 'history' },
+  { path: '/leaderboard', label: 'Ranking', icon: 'ranking' },
+  { path: '/blind', label: 'Ciego', icon: 'blind' },
+  { path: '/openings', label: 'Aperturas', icon: 'openings' },
+  { path: '/endings', label: 'Finales', icon: 'endings' },
 ]
+
+function Icon({ name, size = 15 }: { name: IconName; size?: number }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.6,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  } as const
+
+  switch (name) {
+    case 'home':
+      return <svg {...common}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+    case 'cycles':
+      return <svg {...common}><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>
+    case 'openings':
+      return <svg {...common}><circle cx="12" cy="5.5" r="2.5"/><path d="M10.3 9h3.4L15 15H9l1.3-6Z"/><path d="M8 15h8l1.2 3H6.8L8 15Z"/><path d="M5.5 21h13"/></svg>
+    case 'endings':
+      return <svg {...common}><path d="M4 18h16"/><path d="M5 8.5l3.2 2.7L12 4l3.8 7.2L19 8.5V17H5V8.5Z"/></svg>
+    case 'solo':
+      return <svg {...common}><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+    case 'puzzles':
+      return <svg {...common}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    case 'vision':
+      return <svg {...common}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+    case 'blind':
+      return <svg {...common}><path d="m3 3 18 18"/><path d="M10.6 6.2A11 11 0 0 1 12 6c6.5 0 10 6 10 6a17.7 17.7 0 0 1-3.2 3.8"/><path d="M6.6 6.6C3.6 8.4 2 12 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/></svg>
+    case 'history':
+      return <svg {...common}><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+    case 'ranking':
+      return <svg {...common}><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/></svg>
+    default:
+      return null
+  }
+}
+
+function ChevronDownIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  )
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 6 6 6-6 6"/>
+    </svg>
+  )
+}
+
+function FolderIcon({ open = false, size = 18 }: { open?: boolean; size?: number }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.6,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  } as const
+  return open
+    ? <svg {...common}><path d="M4 20h16c1.1 0 2-.9 2-2V8a2 2 0 0 0-2-2h-7l-2-3H4a2 2 0 0 0-2 2v12c0 1.7.9 3 2 3Z"/><path d="M2 10h20"/></svg>
+    : <svg {...common}><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+}
+
+function PlusIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 5v14"/>
+      <path d="M5 12h14"/>
+    </svg>
+  )
+}
+
+function PencilIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+    </svg>
+  )
+}
+
+function TrashIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18"/>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+    </svg>
+  )
+}
+
+function ArrowLeftIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19 12H5"/>
+      <path d="m11 18-6-6 6-6"/>
+    </svg>
+  )
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14"/>
+      <path d="m13 6 6 6-6 6"/>
+    </svg>
+  )
+}
+
+function PlayIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8 5v14l11-7Z"/>
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+  )
+}
 
 const SYMBOL_COLORS: Record<string, string> = {
   '★': '#27ae60',
@@ -67,6 +202,55 @@ function octagonHighlight(color: string): React.CSSProperties {
     backgroundImage: `url("data:image/svg+xml,${svg}")`,
     backgroundSize: '100% 100%',
   }
+}
+
+// Carpetas virtuales: el nombre guardado es "Carpeta / Apertura".
+// Se acepta cualquier espaciado alrededor de la barra (incluido ninguno).
+function splitOpeningName(name: string): { folder: string | null; title: string } {
+  const trimmed = name.trim()
+  const match = trimmed.match(/^\s*(.*?)\s*\/\s*(.*)$/)
+  if (!match) return { folder: null, title: trimmed }
+  const folder = match[1].trim()
+  const title = match[2].trim()
+  if (!folder || !title) return { folder: null, title: trimmed.replace(/^\s*\/\s*/, '') }
+  return { folder, title }
+}
+
+function composeOpeningName(folder: string, title: string): string {
+  const cleanFolder = folder.trim().replace(/\s*\/\s*$/, '').trim()
+  const cleanTitle = title.trim().replace(/^\s*\/\s*/, '').trim()
+  return cleanFolder ? `${cleanFolder} / ${cleanTitle}` : cleanTitle
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+// Resuelve los campos Carpeta + Nombre a un único nombre guardado.
+// - Carpeta vacía + nombre con "/" (con o sin espacios) → se separa solo.
+// - Carpeta con "/" incluida → se separa; el resto completa en nombre si está vacío.
+// - Nombre que ya empieza por "Carpeta/" → no se duplica la carpeta.
+function resolveOpeningName(folderRaw: string, titleRaw: string): { folder: string; title: string; full: string } {
+  let folder = folderRaw.trim()
+  let title = titleRaw.trim()
+
+  if (folder && folder.includes('/')) {
+    const parsed = splitOpeningName(folder)
+    folder = parsed.folder || ''
+    if (!title && parsed.title !== folder) title = parsed.title
+  }
+  if (!folder && title.includes('/')) {
+    const parsed = splitOpeningName(title)
+    folder = parsed.folder || ''
+    title = parsed.title
+  }
+  title = title.replace(/^\s*\/\s*/, '').trim()
+  if (folder && title) {
+    const duplicate = new RegExp(`^${escapeRegExp(folder)}\\s*/\\s*`, 'i')
+    title = title.replace(duplicate, '').trim()
+  }
+  folder = folder.replace(/\s*\/\s*$/, '').trim()
+  return { folder, title, full: composeOpeningName(folder, title) }
 }
 
 type Screen = 'repertoire' | 'opening' | 'train' | 'practice'
@@ -421,8 +605,7 @@ function TrieCanvas({
 
   if (roots.length === 0) return (
     <div className={`flex-1 flex items-center justify-center flex-col gap-3 ${t.text3}`}>
-      <span className="text-3xl">♟</span>
-      <p className="text-sm">Sin movimientos. Usa &quot;+ Agregar línea&quot; para empezar.</p>
+      <p className="text-sm">Sin movimientos. Usa «Agregar línea» para empezar.</p>
     </div>
   )
 
@@ -610,79 +793,6 @@ function getBoardSquare(x: number, y: number, boardWidth: number, orientation: '
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 
-const NAV_ITEMS_DEF = [
-  { path: '/solo', label: 'Home', icon: '🏠' },
-  { path: '/puzzles', label: 'Puzzles', icon: '⚡' },
-  { path: '/vision', label: 'Visión', icon: '👁' },
-  { path: '/history', label: 'Historial', icon: '📋' },
-  { path: '/leaderboard', label: 'Ranking', icon: '🏆' },
-  { path: '/blind', label: 'Ciego', icon: '🎲' },
-  { path: '/cycles', label: 'Ciclos', icon: '🔄' },
-  { path: '/openings', label: 'Aperturas', icon: '♟' },
-  { path: '/endings', label: 'Finales', icon: '♚' },
-]
-
-function NavBar({ t, dark, toggleTheme, navigate, location, accentColor, user, logout }: {
-  t: Record<string, string>
-  dark: boolean
-  toggleTheme: () => void
-  navigate: (path: string) => void
-  location: { pathname: string }
-  accentColor: string
-  user: { nickname: string } | null
-  logout: () => void
-}) {
-  return (
-    <nav className={`sticky top-0 z-50 ${t.bg2} ${t.border} border-b backdrop-blur-xl bg-opacity-95`}>
-      <div className="max-w-7xl mx-auto px-6 py-5">
-        <div className="flex items-start justify-between mb-6">
-          <div>
-            <p className={`text-xs uppercase tracking-[0.15em] ${t.text3} mb-1`}>Bienvenido de vuelta</p>
-            <h1 className={`text-3xl font-bold ${t.text} leading-none`} style={{ letterSpacing: '-0.02em' }}>{user?.nickname}</h1>
-          </div>
-          <button onClick={toggleTheme} className={`flex items-center justify-center w-10 h-10 rounded-lg ${t.bg3} ${t.border} border transition-all hover:scale-105 ${t.text3}`}>
-            {dark ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="5"/>
-                <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-              </svg>
-            ) : (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-              </svg>
-            )}
-          </button>
-        </div>
-        <div className="flex items-center gap-0 overflow-x-auto pb-2">
-          {NAV_ITEMS_DEF.map((item, idx) => {
-            const isActive = location.pathname === item.path
-            return (
-              <div key={item.path} className="flex items-center">
-                <button
-                  onClick={() => navigate(item.path)}
-                  className={`px-4 py-2 flex items-center gap-2 text-sm font-medium transition-all relative group ${isActive ? t.text : t.text2}`}
-                >
-                  <span className="text-lg">{item.icon}</span>
-                  <span className="whitespace-nowrap">{item.label}</span>
-                  <div
-                    className={`absolute bottom-0 left-0 right-0 h-0.5 transition-all ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`}
-                    style={{ backgroundColor: accentColor }}
-                  />
-                </button>
-                {idx < NAV_ITEMS_DEF.length - 1 && <div className={`w-px h-4 ${t.borderLight}`} />}
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </nav>
-  )
-}
-
-
 export default function Openings() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -722,7 +832,9 @@ export default function Openings() {
 
   // Import / create state
   const [showImport, setShowImport] = useState(false)
-  const [importName, setImportName] = useState('')
+  const [importFolder, setImportFolder] = useState('')
+  const [importTitle, setImportTitle] = useState('')
+  const [importFocusFolder, setImportFocusFolder] = useState(false)
   const [importPgn, setImportPgn] = useState('')
   const [importMode, setImportMode] = useState<'manual' | 'pgn'>('pgn')
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -732,8 +844,6 @@ export default function Openings() {
   const [multiEvents, setMultiEvents] = useState<{ name: string; pgn: string }[]>([])
   // Folders
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set())
-  const [showNewFolder, setShowNewFolder] = useState(false)
-  const [newFolderName, setNewFolderName] = useState('')
   const [renamingFolder, setRenamingFolder] = useState<string | null>(null)
   const [renameFolderValue, setRenameFolderValue] = useState('')
 
@@ -786,6 +896,24 @@ export default function Openings() {
     })
   }
 
+  function resetImportForm() {
+    setImportFolder('')
+    setImportTitle('')
+    setImportPgn('')
+    setImportError(null)
+    setMultiEvents([])
+    setImportFocusFolder(false)
+  }
+
+  function openCreateOpening(focusFolder: boolean, folder = '') {
+    resetImportForm()
+    setImportFolder(folder)
+    setImportFocusFolder(focusFolder)
+    setImportMode(focusFolder || folder ? 'manual' : 'pgn')
+    setShowImport(true)
+    if (folder) setExpandedFolders(prev => new Set(prev).add(folder))
+  }
+
   async function deleteFolder(folderName: string, items: typeof openings) {
     if (!confirm(`¿Eliminar la carpeta "${folderName}" y sus ${items.length} apertura${items.length !== 1 ? 's' : ''}?`)) return
     await Promise.all(items.map(op => deleteOpening(op.id)))
@@ -796,8 +924,8 @@ export default function Openings() {
   async function renameFolder(oldName: string, newName: string, items: typeof openings) {
     if (!newName.trim() || newName === oldName) { setRenamingFolder(null); return }
     await Promise.all(items.map(op => {
-      const suffix = op.name.slice(oldName.length) // " / Variante clásica"
-      return renameOpening(op.id, newName.trim() + suffix)
+      const { title } = splitOpeningName(op.name)
+      return renameOpening(op.id, composeOpeningName(newName, title))
     }))
     setExpandedFolders(prev => {
       const next = new Set(prev)
@@ -923,8 +1051,9 @@ export default function Openings() {
       const events = detectMultiEvent(importPgn)
       if (events.length > 1) { setMultiEvents(events); return }
     }
-    if (!importName.trim() && multiEvents.length === 0) {
-      setImportError('Nombre de la apertura es requerido'); return
+    const resolvedImport = resolveOpeningName(importFolder, importTitle)
+    if (!resolvedImport.title && multiEvents.length === 0) {
+      setImportError('Escribe el nombre de la apertura'); return
     }
     setImporting(true); setImportError(null)
     try {
@@ -950,12 +1079,17 @@ export default function Openings() {
         }
       }
       if (multiEvents.length > 0) {
-        for (const ev of multiEvents) { if (ev.name.trim()) await importOne(ev.name, ev.pgn) }
+        for (const ev of multiEvents) {
+          if (!ev.name.trim()) continue
+          const evTitle = splitOpeningName(ev.name).title || ev.name.trim()
+          await importOne(composeOpeningName(resolvedImport.folder, evTitle), ev.pgn)
+        }
         setMultiEvents([])
       } else {
-        await importOne(importName, importPgn)
+        await importOne(resolvedImport.full, importPgn)
       }
-      setImportName(''); setImportPgn(''); setShowImport(false)
+      resetImportForm(); setShowImport(false)
+      if (resolvedImport.folder) setExpandedFolders(prev => new Set(prev).add(resolvedImport.folder))
       await loadRepertoire(color)
     } catch (e: unknown) {
       setImportError((e as Error).message || 'Error al importar')
@@ -1127,53 +1261,96 @@ export default function Openings() {
     if (errorSound) { errorSound.currentTime = 0; errorSound.play().catch(() => {}) }
   }
 
-  // THEME
+  // THEME TOKENS
   const t = dark ? {
     bg: 'bg-[#0A0A0F]', bg2: 'bg-[#12121A]', bg3: 'bg-[#1C1C28]',
-    border: 'border-[#1F1F2E]', borderLight: 'border-[#2A2A3A]',
+    border: 'border-[#252535]', borderLight: 'border-[#2A2A3A]',
     text: 'text-[#E8E6E0]', text2: 'text-[#B8B5AC]', text3: 'text-[#7A776E]',
-    inputBg: 'bg-[#12121A] border-[#1F1F2E] text-[#E8E6E0]',
+    accentText: 'text-[#D4A017]', accentBg: 'bg-[#D4A017]', accentInk: 'text-[#0A0A0F]',
+    inputBg: 'bg-[#12121A] border-[#252535] text-[#E8E6E0] placeholder:text-[#7A776E]',
+    track: 'bg-[#252535]',
+    hoverText: 'hover:text-[#E8E6E0]',
+    hoverBg: 'hover:bg-[#12121A]',
+    ring: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]',
   } : {
-    bg: 'bg-[#FAFAF7]', bg2: 'bg-[#F3EFE7]', bg3: 'bg-[#EDE8DF]',
-    border: 'border-[#E5DFD5]', borderLight: 'border-[#D9D2C8]',
+    bg: 'bg-[#F5F0E8]', bg2: 'bg-[#EDE8DF]', bg3: 'bg-[#E2DBD0]',
+    border: 'border-[#D4CABF]', borderLight: 'border-[#D9D2C8]',
     text: 'text-[#1A1814]', text2: 'text-[#4A4640]', text3: 'text-[#8A8478]',
-    inputBg: 'bg-[#F3EFE7] border-[#E5DFD5] text-[#1A1814]',
+    accentText: 'text-[#A07810]', accentBg: 'bg-[#A07810]', accentInk: 'text-[#F5F0E8]',
+    inputBg: 'bg-[#F5F0E8] border-[#D4CABF] text-[#1A1814] placeholder:text-[#8A8478]',
+    track: 'bg-[#D4CABF]',
+    hoverText: 'hover:text-[#1A1814]',
+    hoverBg: 'hover:bg-[#EDE8DF]',
+    ring: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A07810]',
   }
   const accentColor = dark ? '#D4A017' : '#A07810'
+  const primaryBtn = `inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold ${t.accentBg} ${t.accentInk} transition-opacity hover:opacity-90 disabled:opacity-50 ${t.ring}`
+  const ghostBtn = `inline-flex items-center justify-center gap-2 rounded-lg border ${t.border} px-4 py-2.5 text-sm font-medium ${t.text2} ${t.hoverText} ${t.hoverBg} transition-colors disabled:opacity-50 ${t.ring}`
+  const iconBtn = `inline-flex h-9 w-9 items-center justify-center rounded-lg border ${t.border} ${t.text3} ${t.hoverText} ${t.hoverBg} transition-colors disabled:opacity-50 ${t.ring}`
+  const existingFolders = [...new Set(openings.map(op => splitOpeningName(op.name).folder).filter(Boolean))] as string[]
 
   function Nav() {
     return (
-      <nav className={`sticky top-0 z-50 ${t.bg2} ${t.border} border-b backdrop-blur-xl bg-opacity-95`}>
-        <div className="max-w-7xl mx-auto px-6 py-5">
-          <div className="flex items-start justify-between mb-6">
-            <div>
-              <p className={`text-xs uppercase tracking-[0.15em] ${t.text3} mb-1`}>Bienvenido de vuelta</p>
-              <h1 className={`text-3xl font-bold ${t.text} leading-none`} style={{ letterSpacing: '-0.02em' }}>{user?.nickname}</h1>
+      <nav className={`sticky top-0 z-50 ${t.bg2} border-b ${t.border} backdrop-blur-xl transition-colors duration-300`}>
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="flex items-center justify-between gap-4 py-4">
+            <div className="flex min-w-0 items-baseline gap-2.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accentColor }} />
+              <span className={`font-display text-xl leading-none ${t.text}`}>Woodpecker</span>
+              <span className={`hidden font-mono text-[10px] sm:inline ${t.text3}`}>panel de entrenamiento</span>
             </div>
-            <button onClick={toggleTheme} className={`flex items-center justify-center w-10 h-10 rounded-lg ${t.bg3} ${t.border} border transition-all hover:scale-105 ${t.text3}`}>
+            <button
+              onClick={toggleTheme}
+              aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+              title={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${t.bg3} ${t.border} ${t.text3} ${t.hoverText} ${t.ring}`}
+            >
               {dark ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
-          <div className="flex items-center gap-0 overflow-x-auto pb-2">
+          <div className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {NAV_ITEMS.map((item, idx) => {
               const isActive = location.pathname === item.path
               return (
-                <div key={item.path} className="flex items-center">
+                <div key={item.path} className="flex shrink-0 items-center">
                   <button
                     onClick={() => navigate(item.path)}
-                    className={`px-4 py-2 flex items-center gap-2 text-sm font-medium transition-all relative group ${isActive ? t.text : `${t.text2} hover:${t.text}`}`}
+                    className={`relative flex items-center gap-2 px-3.5 py-2 text-sm font-medium transition-colors ${t.ring} ${isActive ? t.text : `${t.text3} ${t.hoverText}`}`}
                   >
-                    <span className="text-lg">{item.icon}</span>
+                    <Icon name={item.icon} size={15} />
                     <span className="whitespace-nowrap">{item.label}</span>
-                    <div className={`absolute bottom-0 left-0 right-0 h-0.5 transition-all ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} style={{ backgroundColor: accentColor }} />
+                    <span
+                      className={`absolute bottom-0 left-2 right-2 h-0.5 rounded-full transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}`}
+                      style={{ backgroundColor: accentColor }}
+                    />
                   </button>
-                  {idx < NAV_ITEMS.length - 1 && <div className={`w-px h-4 ${t.borderLight}`} />}
+                  {idx < NAV_ITEMS.length - 1 && <span className={`h-3 w-px ${t.track}`} />}
                 </div>
               )
             })}
           </div>
         </div>
       </nav>
+    )
+  }
+
+  function SiteFooter() {
+    return (
+      <footer className={`border-t ${t.border}`}>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-6 py-8 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+            <span className={`font-display text-lg leading-none ${t.text}`}>Woodpecker</span>
+          </div>
+          <p className={`font-mono text-[10px] ${t.text3}`}>Aperturas · tu repertorio</p>
+          <button
+            onClick={() => { logout(); navigate('/') }}
+            className={`self-start text-xs transition-colors sm:self-auto ${t.text3} ${t.hoverText} ${t.ring}`}
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </footer>
     )
   }
 
@@ -1222,8 +1399,8 @@ export default function Openings() {
     }
 
     return (
-      <div className={`min-h-screen ${t.bg} ${t.text} font-mono transition-colors duration-300 flex flex-col`}>
-        <NavBar t={t} dark={dark} toggleTheme={toggleTheme} navigate={navigate} location={location} accentColor={accentColor} user={user} logout={logout} />
+      <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300 flex flex-col`}>
+        <Nav />
 
         <div className="flex-1 flex flex-col px-6 pt-6 pb-6 gap-4 max-w-7xl mx-auto w-full">
           {/* Header */}
@@ -1474,8 +1651,10 @@ export default function Openings() {
       return (
         <div className={`min-h-screen ${t.bg} flex items-center justify-center px-6`}>
           <div className={`w-full max-w-md text-center rounded-2xl ${t.bg2} ${t.border} border p-10`}>
-            <div className="text-6xl mb-4">✅</div>
-            <h2 className={`text-3xl font-bold ${t.text} mb-2`}>¡Línea completada!</h2>
+            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ backgroundColor: '#27ae60' }}>
+              <CheckIcon />
+            </span>
+            <h2 className={`font-display text-3xl ${t.text} mb-2`}>Línea completada.</h2>
             <p className={`text-sm ${t.text3} mb-2`}>{trainLine.length} movimientos · {trainErrors} error{trainErrors !== 1 ? 'es' : ''}</p>
             <div className="flex gap-3 mt-8">
               <button
@@ -1628,7 +1807,7 @@ export default function Openings() {
                 disabled={waitingRival || trainDone}
                 className={`px-5 py-2.5 rounded-xl border text-sm font-semibold transition-all disabled:opacity-40 hover:scale-105 ${t.bg3} ${t.border} ${t.text2}`}
               >
-                💡 Pista
+                Pista
               </button>
               {waitingRival && (
                 <span className={`text-sm ${t.text3}`}>Rival jugando...</span>
@@ -1650,36 +1829,35 @@ export default function Openings() {
 
         <div className="max-w-7xl mx-auto w-full px-6 py-8 flex-1">
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-4">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
               <button
                 onClick={() => setScreen('repertoire')}
-                className={`flex items-center gap-2 text-sm font-medium ${t.text3} hover:${t.text} transition-colors`}
+                className={`inline-flex shrink-0 items-center gap-2 text-sm font-medium transition-colors ${t.text3} ${t.hoverText} ${t.ring}`}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <ArrowLeftIcon />
                 Repertorio
               </button>
-              <div className={`w-px h-4 ${t.borderLight}`} />
-              <h2 className={`text-2xl font-bold ${t.text}`} style={{ letterSpacing: '-0.02em' }}>{activeOpening.name}</h2>
-              <span className={`text-xs px-2 py-1 rounded-full font-semibold ${dark ? 'bg-[#1C1C28] text-[#7A776E]' : 'bg-[#EDE8DF] text-[#8A8478]'}`}>
-                {color === 'white' ? '♔ Blancas' : '♚ Negras'}
+              <span className={`h-4 w-px ${t.track}`} />
+              <div className="min-w-0">
+                {splitOpeningName(activeOpening.name).folder && (
+                  <p className={`truncate font-mono text-[10px] ${t.text3}`}>{splitOpeningName(activeOpening.name).folder}</p>
+                )}
+                <h2 className={`truncate font-display text-3xl leading-tight ${t.text}`}>{splitOpeningName(activeOpening.name).title}</h2>
+              </div>
+              <span className={`shrink-0 rounded-full border ${t.border} ${t.bg3} px-2.5 py-1 font-mono text-[10px] ${t.text3}`}>
+                {color === 'white' ? 'Blancas' : 'Negras'}
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               {selectedNodeId && (
                 <>
-                  <button
-                    onClick={() => startTraining(selectedNodeId)}
-                    className={`px-4 py-2 rounded-lg text-sm font-bold transition-all hover:opacity-90 hover:shadow-md ${t.bg3} ${t.border} border ${t.text}`}
-                  >
-                    🧠 De memoria
+                  <button onClick={() => startTraining(selectedNodeId)} className={ghostBtn}>
+                    De memoria
                   </button>
-                  <button
-                    onClick={() => startPractice(selectedNodeId)}
-                    className="px-4 py-2 rounded-lg text-sm font-bold text-white transition-all hover:opacity-90 hover:shadow-md"
-                    style={{ backgroundColor: accentColor }}
-                  >
-                    ▶ Practicar
+                  <button onClick={() => startPractice(selectedNodeId)} className={primaryBtn}>
+                    <PlayIcon />
+                    Practicar
                   </button>
                 </>
               )}
@@ -1706,10 +1884,10 @@ export default function Openings() {
                     } else setAddParentId(null)
                     setAddGame(game); setAddMoves([]); setAddingLines(true)
                   }}
-                  className="px-4 py-2 rounded-lg text-sm font-bold text-white transition-all hover:opacity-90"
-                  style={{ backgroundColor: accentColor }}
+                  className={primaryBtn}
                 >
-                  + Agregar línea
+                  <PlusIcon />
+                  Agregar línea
                 </button>
               </div>
               <TrieCanvas
@@ -1738,18 +1916,12 @@ export default function Openings() {
                     <p className={`text-base font-bold font-mono ${t.text}`}>{selectedNode.move}</p>
                     <p className={`text-xs ${t.text3} mt-0.5 mb-3`}>Mov. {selectedNode.moveNumber} · {selectedNode.color === 'white' ? 'Blancas' : 'Negras'}</p>
                     <div className="flex gap-2">
-                      <button
-                        onClick={() => startTraining(selectedNode.id)}
-                        className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90 ${t.bg3} ${t.border} border ${t.text}`}
-                      >
-                        🧠 De memoria
+                      <button onClick={() => startTraining(selectedNode.id)} className={`${ghostBtn} flex-1`}>
+                        De memoria
                       </button>
-                      <button
-                        onClick={() => startPractice(selectedNode.id)}
-                        className="flex-1 py-2.5 rounded-lg text-sm font-bold text-white transition-all hover:opacity-90"
-                        style={{ backgroundColor: accentColor }}
-                      >
-                        ▶ Practicar
+                      <button onClick={() => startPractice(selectedNode.id)} className={`${primaryBtn} flex-1`}>
+                        <PlayIcon />
+                        Practicar
                       </button>
                     </div>
                   </div>
@@ -1896,69 +2068,64 @@ export default function Openings() {
 
   // ── REPERTOIRE SCREEN ─────────────────────────────────────────────────────────
   return (
-    <div className={`min-h-screen ${t.bg}`}>
+    <div className={`flex min-h-screen flex-col ${t.bg} ${t.text} transition-colors duration-300`}>
       <Nav />
-      <div className="max-w-5xl mx-auto px-6 py-16">
-        {/* Header */}
-        <div className="mb-12">
-          <p className={`text-sm uppercase tracking-[0.15em] ${t.text3} mb-3`}>Repertorio de aperturas</p>
-          <h2 className={`text-5xl font-bold ${t.text} leading-none mb-8`} style={{ letterSpacing: '-0.02em' }}>
-            Aperturas ♟
-          </h2>
+      <main className="flex-1">
+        <div className="mx-auto w-full max-w-6xl px-6 py-14 md:py-20">
+          <section>
+            <p className={`font-mono text-[11px] ${t.text3}`}>Repertorio de aperturas</p>
+            <h1 className={`mt-5 font-display text-6xl leading-[0.92] tracking-[-0.02em] sm:text-7xl md:text-8xl ${t.text}`}>
+              Aperturas.
+            </h1>
+            <p className={`mt-7 max-w-2xl text-base leading-relaxed md:text-lg ${t.text2}`}>
+              Organiza tu repertorio por carpetas, añade líneas jugando en el tablero o importa PGN.
+            </p>
 
-          {/* Tabs color */}
-          <div className={`inline-flex rounded-xl ${t.bg2} ${t.border} border p-1 gap-1`}>
-            {(['white', 'black'] as Color[]).map(c => (
-              <button
-                key={c}
-                onClick={() => setColor(c)}
-                className="px-6 py-2.5 rounded-lg text-sm font-bold transition-all"
-                style={color === c ? { backgroundColor: accentColor, color: 'white' } : {}}
-              >
-                <span className={color === c ? 'text-white' : t.text2}>
-                  {c === 'white' ? '♔ Blancas' : '♚ Negras'}
-                </span>
+            <div className={`mt-8 inline-flex rounded-lg border ${t.border} ${t.bg2} p-1`} role="tablist" aria-label="Color del repertorio">
+              {(['white', 'black'] as Color[]).map(c => (
+                <button
+                  key={c}
+                  role="tab"
+                  aria-selected={color === c}
+                  onClick={() => setColor(c)}
+                  className={`rounded-md px-4 py-2.5 text-sm font-medium transition-colors ${t.ring} ${color === c ? `${t.accentBg} ${t.accentInk}` : `${t.text2} ${t.hoverText}`}`}
+                >
+                  {c === 'white' ? 'Blancas' : 'Negras'}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <div className={`mt-12 flex flex-wrap items-center justify-between gap-4 border-b ${t.border} pb-3`}>
+            <p className={`font-mono text-[11px] tabular-nums ${t.text3}`}>
+              {openings.length} {openings.length === 1 ? 'apertura' : 'aperturas'} · {color === 'white' ? 'Blancas' : 'Negras'}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button onClick={() => openCreateOpening(true)} className={ghostBtn}>
+                <FolderIcon size={15} />
+                Nueva carpeta
               </button>
-            ))}
+              <button onClick={() => openCreateOpening(false)} className={primaryBtn}>
+                <PlusIcon />
+                Nueva apertura
+              </button>
+            </div>
           </div>
-        </div>
-
-        {/* Buttons */}
-        <div className="flex items-center justify-between mb-6">
-          <p className={`text-lg font-bold ${t.text}`}>
-            {openings.length} apertura{openings.length !== 1 ? 's' : ''}
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => { setNewFolderName(''); setShowNewFolder(true) }}
-              className={`px-5 py-2.5 rounded-xl font-bold text-sm ${t.bg3} ${t.border} border ${t.text} transition-all hover:opacity-90`}
-            >
-              📁 Nueva carpeta
-            </button>
-            <button
-              onClick={() => setShowImport(true)}
-              className="px-5 py-2.5 rounded-xl font-bold text-sm text-white transition-all hover:opacity-90 hover:scale-105"
-              style={{ backgroundColor: accentColor }}
-            >
-              + Añadir apertura
-            </button>
-          </div>
-        </div>
 
         {/* Lista de aperturas */}
         {loading ? (
-          <p className={`text-center py-20 ${t.text3}`}>Cargando...</p>
+          <div className={`mt-10 rounded-xl border ${t.border} ${t.bg2} px-6 py-16 text-center`}>
+            <p className={`font-mono text-[11px] ${t.text3}`}>Cargando repertorio…</p>
+          </div>
         ) : openings.length === 0 ? (
-          <div className={`text-center py-20 rounded-xl ${t.bg2} ${t.border} border`}>
-            <p className="text-4xl mb-4">♟</p>
-            <p className={`text-lg ${t.text2} mb-2`}>Sin aperturas aún</p>
-            <p className={`text-sm ${t.text3} mb-6`}>Añade tu primera apertura manualmente o importa un PGN</p>
-            <button
-              onClick={() => setShowImport(true)}
-              className="px-6 py-3 rounded-xl font-bold text-sm text-white"
-              style={{ backgroundColor: accentColor }}
-            >
-              + Añadir apertura
+          <div className={`mt-10 rounded-xl border ${t.border} ${t.bg2} px-6 py-16 text-center`}>
+            <p className={`font-display text-3xl ${t.text}`}>Aún no hay aperturas.</p>
+            <p className={`mx-auto mt-3 max-w-md text-sm leading-relaxed ${t.text2}`}>
+              Crea tu primera apertura vacía o impórtala desde un PGN. La carpeta es opcional.
+            </p>
+            <button onClick={() => openCreateOpening(false)} className={`${primaryBtn} mt-6`}>
+              <PlusIcon />
+              Nueva apertura
             </button>
           </div>
         ) : (
@@ -1967,9 +2134,8 @@ export default function Openings() {
               const folders = new Map<string, typeof openings>()
               const standalone: typeof openings = []
               for (const op of openings) {
-                const sep = op.name.indexOf(' / ')
-                if (sep !== -1) {
-                  const folder = op.name.slice(0, sep)
+                const { folder } = splitOpeningName(op.name)
+                if (folder) {
                   if (!folders.has(folder)) folders.set(folder, [])
                   folders.get(folder)!.push(op)
                 } else {
@@ -1977,9 +2143,9 @@ export default function Openings() {
                 }
               }
               function OpeningRow({ op }: { op: typeof openings[0] }) {
-                const displayName = op.name.includes(' / ') ? op.name.split(' / ').slice(1).join(' / ') : op.name
+                const { title: displayName } = splitOpeningName(op.name)
                 return (
-                  <div className={`rounded-xl ${t.bg2} ${t.border} border p-5 flex items-center justify-between transition-all hover:shadow-lg hover:-translate-y-0.5`}>
+                  <div className={`flex items-center justify-between gap-4 px-5 py-4 transition-colors ${t.hoverBg}`}>
                     {renamingId === op.id ? (
                       <input autoFocus value={renameValue}
                         onChange={e => setRenameValue(e.target.value)}
@@ -1987,21 +2153,25 @@ export default function Openings() {
                           if (e.key === 'Enter') { await renameOpening(op.id, renameValue); setRenamingId(null); await loadRepertoire(color) }
                           if (e.key === 'Escape') setRenamingId(null)
                         }}
-                        className={`flex-1 px-3 py-2 rounded-lg border text-sm font-semibold mr-4 ${t.inputBg} ${t.border} focus:outline-none`}
+                        className={`min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
                       />
                     ) : (
-                      <button onClick={() => loadOpening(op.id)} className="flex-1 text-left">
-                        <h3 className={`font-bold ${t.text} text-lg`}>{displayName}</h3>
-                        <p className={`text-xs ${t.text3} mt-1`}>Creada {new Date(op.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                      <button onClick={() => loadOpening(op.id)} className={`min-w-0 flex-1 text-left ${t.ring}`}>
+                        <span className={`block truncate font-display text-xl leading-tight ${t.text}`}>{displayName}</span>
+                        <span className={`mt-1 block font-mono text-[10px] ${t.text3}`}>
+                          Creada {new Date(op.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </span>
                       </button>
                     )}
-                    <div className="flex items-center gap-2 flex-shrink-0 ml-4">
+                    <div className="flex shrink-0 items-center gap-2">
                       <button onClick={() => { setRenamingId(op.id); setRenameValue(op.name) }}
-                        className={`p-2 rounded-lg ${t.bg3} ${t.border} border text-xs ${t.text3} hover:${t.text} transition-colors`} title="Renombrar">✏️</button>
+                        className={iconBtn} title="Renombrar" aria-label="Renombrar apertura"><PencilIcon /></button>
                       <button onClick={async () => { if (confirm(`¿Eliminar "${op.name}"?`)) { await deleteOpening(op.id); await loadRepertoire(color) } }}
-                        className="p-2 rounded-lg bg-red-500 bg-opacity-10 border border-red-500 border-opacity-20 text-xs text-red-400 hover:bg-opacity-20 transition-colors" title="Eliminar">🗑️</button>
-                      <button onClick={() => loadOpening(op.id)}
-                        className="px-4 py-2 rounded-lg text-sm font-bold text-white" style={{ backgroundColor: accentColor }}>Abrir →</button>
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/25 text-red-400 transition-colors hover:bg-red-500/10" title="Eliminar" aria-label="Eliminar apertura"><TrashIcon /></button>
+                      <button onClick={() => loadOpening(op.id)} className={`${primaryBtn} px-4`}>
+                        Abrir
+                        <ArrowRightIcon />
+                      </button>
                     </div>
                   </div>
                 )
@@ -2011,10 +2181,10 @@ export default function Openings() {
                   {[...folders.entries()].map(([folderName, items]) => {
                     const isOpen = expandedFolders.has(folderName)
                     return (
-                      <div key={folderName} className={`rounded-xl ${t.border} border overflow-hidden`}>
+                      <div key={folderName} className={`overflow-hidden rounded-xl border ${t.border} ${t.bg2}`}>
                         {renamingFolder === folderName ? (
-                          <div className={`flex items-center gap-2 px-4 py-3 ${t.bg2}`}>
-                            <span className="text-xl">📂</span>
+                          <div className="flex items-center gap-2 px-5 py-4">
+                            <span className={t.text3}><FolderIcon open size={18} /></span>
                             <input
                               autoFocus
                               value={renameFolderValue}
@@ -2023,115 +2193,102 @@ export default function Openings() {
                                 if (e.key === 'Enter') await renameFolder(folderName, renameFolderValue, items)
                                 if (e.key === 'Escape') setRenamingFolder(null)
                               }}
-                              className={`flex-1 px-3 py-1.5 rounded-lg border text-sm font-bold ${t.inputBg} ${t.border} focus:outline-none`}
+                              className={`min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
                             />
-                            <button onClick={() => renameFolder(folderName, renameFolderValue, items)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: accentColor }}>
+                            <button onClick={() => renameFolder(folderName, renameFolderValue, items)} className={`${primaryBtn} px-4 py-2 text-xs`}>
                               Guardar
                             </button>
-                            <button onClick={() => setRenamingFolder(null)}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-bold ${t.bg3} ${t.border} border ${t.text}`}>
+                            <button onClick={() => setRenamingFolder(null)} className={`${ghostBtn} px-4 py-2 text-xs`}>
                               Cancelar
                             </button>
                           </div>
                         ) : (
-                          <div className={`flex items-center gap-3 px-5 py-4 ${t.bg2}`}>
-                            <button onClick={() => toggleFolder(folderName)} className="flex items-center gap-3 flex-1 text-left min-w-0">
-                              <span className="text-xl flex-shrink-0">{isOpen ? '📂' : '📁'}</span>
-                              <span className={`font-bold ${t.text} flex-1 text-lg truncate`}>{folderName}</span>
-                              <span className={`text-xs ${t.text3} font-semibold flex-shrink-0`}>{items.length} apertura{items.length !== 1 ? 's' : ''}</span>
-                              <span className={`text-xs ${t.text3} ml-1 flex-shrink-0`}>{isOpen ? '▲' : '▼'}</span>
+                          <div className="flex items-center gap-3 px-5 py-4">
+                            <button onClick={() => toggleFolder(folderName)} className={`flex min-w-0 flex-1 items-center gap-3 text-left ${t.ring}`}>
+                              <span className={`shrink-0 ${t.accentText}`}><FolderIcon open={isOpen} size={20} /></span>
+                              <span className={`min-w-0 flex-1 truncate font-display text-2xl leading-tight ${t.text}`}>{folderName}</span>
+                              <span className={`shrink-0 font-mono text-[10px] tabular-nums ${t.text3}`}>{items.length} {items.length === 1 ? 'apertura' : 'aperturas'}</span>
+                              <span className={`shrink-0 transition-transform ${t.text3} ${isOpen ? 'rotate-180' : ''}`}><ChevronDownIcon /></span>
                             </button>
-                            <div className="flex items-center gap-1 flex-shrink-0">
+                            <div className="flex shrink-0 items-center gap-2">
                               <button
                                 onClick={() => { setRenamingFolder(folderName); setRenameFolderValue(folderName) }}
-                                className={`p-2 rounded-lg ${t.bg3} ${t.border} border text-xs ${t.text3} hover:${t.text} transition-colors`}
+                                className={iconBtn}
                                 title="Renombrar carpeta"
-                              >✏️</button>
+                                aria-label="Renombrar carpeta"
+                              ><PencilIcon /></button>
                               <button
                                 onClick={() => deleteFolder(folderName, items)}
-                                className="p-2 rounded-lg bg-red-500 bg-opacity-10 border border-red-500 border-opacity-20 text-xs text-red-400 hover:bg-opacity-20 transition-colors"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/25 text-red-400 transition-colors hover:bg-red-500/10"
                                 title="Eliminar carpeta y todo su contenido"
-                              >🗑️</button>
+                                aria-label="Eliminar carpeta"
+                              ><TrashIcon /></button>
                             </div>
                           </div>
                         )}
                         {isOpen && (
-                          <div className={`${t.bg3} space-y-2 p-3`}>
-                            {items.map(op => <OpeningRow key={op.id} op={op} />)}
-                            <button
-                              onClick={() => { setImportName(folderName + ' / '); setShowImport(true) }}
-                              className={`w-full py-2 rounded-lg border-2 border-dashed ${t.border} text-xs font-semibold ${t.text3} hover:${t.text} transition-all`}
-                            >+ Añadir apertura a "{folderName}"</button>
+                          <div className={`border-t ${t.border}`}>
+                            <div className="divide-y" style={{ borderColor: 'transparent' }}>
+                              {items.map(op => <OpeningRow key={op.id} op={op} />)}
+                            </div>
+                            <div className={`border-t ${t.border} p-3`}>
+                              <button
+                                onClick={() => openCreateOpening(false, folderName)}
+                                className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border border-dashed py-2.5 text-xs font-medium transition-colors ${t.border} ${t.text3} ${t.hoverText} ${t.ring}`}
+                              >
+                                <PlusIcon />
+                                Añadir apertura a «{folderName}»
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
                     )
                   })}
-                  {standalone.map(op => <OpeningRow key={op.id} op={op} />)}
+                  {standalone.length > 0 && (
+                    <div className={`overflow-hidden rounded-xl border ${t.border} ${t.bg2}`}>
+                      <div className={`border-b ${t.border} px-5 py-3`}>
+                        <p className={`font-mono text-[10px] ${t.text3}`}>Sin carpeta</p>
+                      </div>
+                      <div className={`divide-y ${t.border}`}>
+                        {standalone.map(op => <OpeningRow key={op.id} op={op} />)}
+                      </div>
+                    </div>
+                  )}
                 </>
               )
             })()}
           </div>
         )}
-      </div>
-
-      {/* Modal nueva carpeta */}
-      {showNewFolder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 px-4">
-          <div className={`w-full max-w-sm rounded-2xl ${t.bg2} ${t.border} border p-8`}>
-            <h3 className={`text-xl font-bold ${t.text} mb-2`}>Nueva carpeta</h3>
-            <p className={`text-sm ${t.text3} mb-5`}>
-              Las aperturas dentro llevarán el nombre <code className="font-mono">{newFolderName || 'Carpeta'} / Nombre</code>
-            </p>
-            <input autoFocus type="text" value={newFolderName}
-              onChange={e => setNewFolderName(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && newFolderName.trim()) {
-                  setExpandedFolders(prev => new Set([...prev, newFolderName.trim()]))
-                  setShowNewFolder(false); setImportName(newFolderName.trim() + ' / '); setShowImport(true)
-                }
-                if (e.key === 'Escape') setShowNewFolder(false)
-              }}
-              placeholder="ej. Londres"
-              className={`w-full px-4 py-3 rounded-xl border focus:outline-none font-semibold ${t.inputBg} ${t.border} mb-4`}
-            />
-            <div className="flex gap-3">
-              <button disabled={!newFolderName.trim()}
-                onClick={() => {
-                  setExpandedFolders(prev => new Set([...prev, newFolderName.trim()]))
-                  setShowNewFolder(false); setImportName(newFolderName.trim() + ' / '); setShowImport(true)
-                }}
-                className="flex-1 py-3 rounded-xl font-bold text-sm text-white disabled:opacity-40"
-                style={{ backgroundColor: accentColor }}
-              >Crear y añadir apertura</button>
-              <button onClick={() => setShowNewFolder(false)}
-                className={`flex-1 py-3 rounded-xl font-bold text-sm ${t.bg3} ${t.border} border ${t.text}`}
-              >Cancelar</button>
-            </div>
-          </div>
         </div>
-      )}
+      </main>
 
       {/* Modal importar PGN */}
       {showImport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 px-4">
-          <div className={`w-full max-w-2xl rounded-2xl ${t.bg2} ${t.border} border p-8`}>
-            <h3 className={`text-2xl font-bold ${t.text} mb-6`}>Añadir apertura</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6">
+          <div className={`max-h-full w-full max-w-2xl overflow-y-auto rounded-xl border ${t.border} ${t.bg2} ${t.text} p-6 md:p-8`}>
+            <p className={`font-mono text-[10px] ${t.text3}`}>Repertorio · {color === 'white' ? 'Blancas' : 'Negras'}</p>
+            <h3 className={`mt-2 font-display text-3xl leading-tight ${t.text}`}>
+              {importFocusFolder ? 'Nueva carpeta y apertura.' : 'Nueva apertura.'}
+            </h3>
+            <p className={`mt-2 text-sm leading-relaxed ${t.text2}`}>
+              {importFocusFolder
+                ? 'Escribe la carpeta y el nombre de la primera apertura. La carpeta se crea con ella.'
+                : 'La carpeta es opcional: déjala en blanco para crearla sin carpeta.'}
+            </p>
 
             {/* Tabs: Manual / PGN */}
-            <div className={`flex rounded-xl overflow-hidden border ${t.border} mb-6`}>
+            <div className={`mt-6 inline-flex w-full rounded-lg border ${t.border} ${t.bg} p-1 sm:w-auto`} role="tablist" aria-label="Modo de creación">
               {(['manual', 'pgn'] as const).map(m => (
                 <button
                   key={m}
+                  role="tab"
+                  aria-selected={importMode === m}
                   onClick={() => setImportMode(m)}
-                  className={`flex-1 py-3 text-sm font-bold transition-all`}
-                  style={importMode === m
-                    ? { backgroundColor: accentColor, color: '#000' }
-                    : {}
-                  }
+                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-colors sm:flex-none ${t.ring} ${importMode === m ? `${t.accentBg} ${t.accentInk}` : `${t.text2} ${t.hoverText}`}`}
                 >
-                  {m === 'manual' ? '✏️ Crear manualmente' : '📄 Importar PGN'}
+                  {m === 'manual' ? <PencilIcon /> : <FolderIcon size={15} />}
+                  {m === 'manual' ? 'Crear manualmente' : 'Importar PGN'}
                 </button>
               ))}
             </div>
@@ -2155,47 +2312,84 @@ export default function Openings() {
                     </div>
                   ))}
                 </div>
-                <p className={`text-xs ${t.text3}`}>Tip: usa <code className="font-mono">Carpeta / Nombre</code> para agrupar</p>
+                <p className={`text-xs leading-relaxed ${t.text3}`}>
+                  Si rellenaste el campo Carpeta arriba, se aplicará a todos los capítulos. No necesitas escribir la barra aquí.
+                </p>
               </div>
             ) : (
-              <div className="space-y-4">
-                <div>
-                  <label className={`block text-xs uppercase tracking-widest ${t.text3} font-semibold mb-2`}>Nombre de la apertura</label>
-                  <input type="text" value={importName} onChange={e => setImportName(e.target.value)}
-                    placeholder="ej. Londres / Sistema clásico"
-                    className={`w-full px-4 py-3 rounded-xl border focus:outline-none font-semibold ${t.inputBg} ${t.border}`}
-                  />
-                  <p className={`text-xs ${t.text3} mt-1`}>Tip: usa <code className="font-mono">Carpeta / Nombre</code> para agrupar</p>
+              <div className="space-y-5">
+                <datalist id="opening-folders">
+                  {existingFolders.map(folder => <option key={folder} value={folder} />)}
+                </datalist>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="opening-folder" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Carpeta <span className={t.text3}>(opcional)</span></label>
+                    <input
+                      id="opening-folder"
+                      autoFocus={importFocusFolder}
+                      type="text"
+                      value={importFolder}
+                      onChange={e => setImportFolder(e.target.value)}
+                      placeholder="ej. Londres"
+                      list="opening-folders"
+                      autoComplete="off"
+                      className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
+                    />
+                    <p className={`mt-2 text-xs leading-relaxed ${t.text3}`}>Nueva o existente. Sin espacios especiales.</p>
+                  </div>
+                  <div>
+                    <label htmlFor="opening-title" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Nombre de la apertura</label>
+                    <input
+                      id="opening-title"
+                      autoFocus={!importFocusFolder}
+                      type="text"
+                      value={importTitle}
+                      onChange={e => setImportTitle(e.target.value)}
+                      placeholder="ej. Sistema clásico"
+                      autoComplete="off"
+                      className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
+                    />
+                    <p className={`mt-2 text-xs leading-relaxed ${t.text3}`}>Solo el nombre, sin la carpeta.</p>
+                  </div>
                 </div>
+                {resolveOpeningName(importFolder, importTitle).title && (
+                  <p className={`rounded-lg border ${t.border} ${t.bg3} px-4 py-3 font-mono text-xs ${t.text3}`}>
+                    Se creará como: <span className={t.text}>{resolveOpeningName(importFolder, importTitle).full}</span>
+                  </p>
+                )}
+                <p className={`text-xs leading-relaxed ${t.text3}`}>
+                  Atajo: también aceptamos <code className="font-mono">Carpeta/Apertura</code>, <code className="font-mono">Carpeta /Apertura</code> o <code className="font-mono">Carpeta/ Apertura</code> escritos en el campo Nombre.
+                </p>
                 {importMode === 'manual' ? (
-                  <div className={`rounded-xl ${t.bg3} ${t.border} border px-5 py-4`}>
+                  <div className={`rounded-lg border ${t.border} ${t.bg3} px-5 py-4`}>
                     <p className={`text-sm ${t.text2} leading-relaxed`}>Se creará una apertura vacía. Podrás añadir jugadas directamente desde el tablero interactivo.</p>
                   </div>
                 ) : (
                   <>
                     <div>
-                      <label className={`block text-xs uppercase tracking-widest ${t.text3} font-semibold mb-2`}>Pegar PGN</label>
-                      <textarea value={importPgn} onChange={e => setImportPgn(e.target.value)}
+                      <label htmlFor="opening-pgn" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Pegar PGN</label>
+                      <textarea id="opening-pgn" value={importPgn} onChange={e => setImportPgn(e.target.value)}
                         placeholder="1.d4 d5 2.Bf4 Nf6 3.e3 e6 (3...c5 4.c3) *"
-                        rows={6} className={`w-full px-4 py-3 rounded-xl border focus:outline-none font-mono text-sm resize-none ${t.inputBg} ${t.border}`}
+                        rows={6} className={`w-full resize-none rounded-lg border px-4 py-3 font-mono text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
                       />
                     </div>
                     <div>
-                      <label className={`block text-xs uppercase tracking-widest ${t.text3} font-semibold mb-2`}>O cargar archivo .pgn</label>
+                      <label className={`mb-2 block font-mono text-[10px] ${t.text3}`}>O cargar archivo .pgn</label>
                       <input ref={fileInputRef} type="file" accept=".pgn,text/plain" className="hidden"
                         onChange={e => {
                           const file = e.target.files?.[0]
                           if (!file) return
                           const reader = new FileReader()
-                          reader.onload = ev => { setImportPgn(ev.target?.result as string ?? ''); if (!importName.trim()) setImportName(file.name.replace(/\.pgn$/i, '')) }
+                          reader.onload = ev => { setImportPgn(ev.target?.result as string ?? ''); if (!importTitle.trim()) setImportTitle(file.name.replace(/\.pgn$/i, '')) }
                           reader.readAsText(file); e.target.value = ''
                         }}
                       />
                       <button onClick={() => fileInputRef.current?.click()}
-                        className={`w-full py-3 rounded-xl border-2 border-dashed ${t.border} text-sm font-semibold ${t.text3} hover:${t.text} transition-all`}>
-                        📂 Seleccionar archivo .pgn
+                        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border border-dashed py-3 text-sm font-medium transition-colors ${t.border} ${t.text3} ${t.hoverText} ${t.ring}`}>
+                        <FolderIcon size={16} />
+                        Seleccionar archivo .pgn
                       </button>
-                      {importPgn && <p className="text-xs mt-1" style={{ color: accentColor }}>✓ PGN cargado ({importPgn.length} caracteres)</p>}
+                      {importPgn && <p className={`mt-2 font-mono text-[11px] ${t.accentText}`}>PGN cargado ({importPgn.length} caracteres)</p>}
                     </div>
                   </>
                 )}
@@ -2208,14 +2402,16 @@ export default function Openings() {
               </div>
             )}
 
-            <div className="flex gap-3 mt-6">
+            <div className={`mt-6 flex flex-col gap-3 border-t ${t.border} pt-6 sm:flex-row`}>
               <button
                 onClick={importMode === 'manual' ? async () => {
-                  if (!importName.trim()) { setImportError('El nombre es requerido'); return }
+                  const resolved = resolveOpeningName(importFolder, importTitle)
+                  if (!resolved.title) { setImportError('Escribe el nombre de la apertura'); return }
                   setImporting(true); setImportError(null)
                   try {
-                    const result = await createOpening({ color, name: importName.trim(), nodes: [] })
-                    setImportName(''); setShowImport(false)
+                    const result = await createOpening({ color, name: resolved.full, nodes: [] })
+                    resetImportForm(); setShowImport(false)
+                    if (resolved.folder) setExpandedFolders(prev => new Set(prev).add(resolved.folder))
                     await loadRepertoire(color)
                     await loadOpening(result.openingId)
                     const game = new Chess()
@@ -2224,27 +2420,20 @@ export default function Openings() {
                   finally { setImporting(false) }
                 } : handleImport}
                 disabled={importing}
-                className="flex-1 py-4 rounded-xl font-bold text-sm text-white disabled:opacity-50"
-                style={{ backgroundColor: accentColor }}
+                className={`${primaryBtn} w-full sm:flex-1`}
               >
-                {importing ? 'Guardando...' : importMode === 'manual' ? 'Crear apertura' : multiEvents.length > 0 ? `Importar ${multiEvents.length} aperturas` : 'Importar'}
+                {importing ? 'Guardando…' : importMode === 'manual' ? 'Crear apertura' : multiEvents.length > 0 ? `Importar ${multiEvents.length} aperturas` : 'Importar'}
               </button>
               <button
-                onClick={() => { setShowImport(false); setImportError(null); setImportPgn(''); setImportName(''); setMultiEvents([]) }}
-                className={`flex-1 py-4 rounded-xl font-bold text-sm ${t.bg3} ${t.border} border ${t.text}`}
+                onClick={() => { setShowImport(false); resetImportForm() }}
+                className={`${ghostBtn} w-full sm:flex-1`}
               >Cancelar</button>
             </div>
           </div>
         </div>
       )}
 
-      <div className={`${t.bg2} ${t.border} border-t mt-16`}>
-        <div className="max-w-7xl mx-auto px-6 py-6 flex justify-end">
-          <button onClick={logout} className={`px-5 py-2 rounded-lg ${t.bg3} ${t.border} border text-sm font-medium ${t.text3} hover:${t.text} transition-all`}>
-            Cerrar sesión
-          </button>
-        </div>
-      </div>
+      <SiteFooter />
     </div>
   )
 }
