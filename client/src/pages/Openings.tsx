@@ -88,16 +88,20 @@ function FolderIcon({ open = false, size = 18 }: { open?: boolean; size?: number
     width: size,
     height: size,
     viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.6,
-    strokeLinecap: 'round',
-    strokeLinejoin: 'round',
     'aria-hidden': true,
   } as const
   return open
-    ? <svg {...common}><path d="M4 20h16c1.1 0 2-.9 2-2V8a2 2 0 0 0-2-2h-7l-2-3H4a2 2 0 0 0-2 2v12c0 1.7.9 3 2 3Z"/><path d="M2 10h20"/></svg>
-    : <svg {...common}><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+    ? (
+      <svg {...common}>
+        <path d="M3 6.5C3 5.1 4.1 4 5.5 4h3.2c.5 0 1 .2 1.3.6l1.7 2.2c.3.4.8.6 1.3.6h6c1.1 0 2 .9 2 2v.6H3V6.5Z" fill="currentColor" opacity="0.55"/>
+        <path d="M3 10h18v7.5c0 1.4-1.1 2.5-2.5 2.5h-13C4.1 20 3 18.9 3 17.5V10Z" fill="currentColor"/>
+      </svg>
+    )
+    : (
+      <svg {...common}>
+        <path d="M3 6.5C3 5.1 4.1 4 5.5 4h3.2c.5 0 1 .2 1.3.6l1.7 2.2c.3.4.8.6 1.3.6h6c1.1 0 2 .9 2 2v8c0 1.4-1.1 2.5-2.5 2.5h-13C4.1 20 3 18.9 3 17.5V6.5Z" fill="currentColor"/>
+      </svg>
+    )
 }
 
 function PlusIcon() {
@@ -1325,6 +1329,8 @@ export default function Openings() {
   const primaryBtn = `inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold ${t.accentBg} ${t.accentInk} transition-opacity hover:opacity-90 disabled:opacity-50 ${t.ring}`
   const ghostBtn = `inline-flex items-center justify-center gap-2 rounded-lg border ${t.border} px-4 py-2.5 text-sm font-medium ${t.text2} ${t.hoverText} ${t.hoverBg} transition-colors disabled:opacity-50 ${t.ring}`
   const iconBtn = `inline-flex h-9 w-9 items-center justify-center rounded-lg border ${t.border} ${t.text3} ${t.hoverText} ${t.hoverBg} transition-colors disabled:opacity-50 ${t.ring}`
+  const ghostIconBtn = `inline-flex h-8 w-8 items-center justify-center rounded-full ${t.text3} ${t.hoverText} transition-colors ${dark ? 'hover:bg-[#1C1C28]' : 'hover:bg-[#E2DBD0]'} ${t.ring}`
+  const dangerIconBtn = `inline-flex h-8 w-8 items-center justify-center rounded-full ${t.text3} transition-colors hover:bg-red-500/10 hover:text-red-400 ${t.ring}`
   const existingFolders = [...new Set(openings.map(op => splitOpeningName(op.name).folder).filter(Boolean))] as string[]
 
   function Nav() {
@@ -2192,7 +2198,7 @@ export default function Openings() {
               function OpeningRow({ op }: { op: typeof openings[0] }) {
                 const { title: displayName } = splitOpeningName(op.name)
                 return (
-                  <div className={`flex items-center justify-between gap-4 px-5 py-4 transition-colors ${t.hoverBg}`}>
+                  <div className={`flex items-center justify-between gap-4 px-5 py-3.5 transition-colors ${t.hoverBg}`}>
                     {renamingId === op.id ? (
                       <input autoFocus value={renameValue}
                         onChange={e => setRenameValue(e.target.value)}
@@ -2203,19 +2209,19 @@ export default function Openings() {
                         className={`min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
                       />
                     ) : (
-                      <button onClick={() => loadOpening(op.id)} className={`min-w-0 flex-1 text-left ${t.ring}`}>
-                        <span className={`block truncate font-display text-xl leading-tight ${t.text}`}>{displayName}</span>
-                        <span className={`mt-1 block font-mono text-[10px] ${t.text3}`}>
+                      <button onClick={() => loadOpening(op.id)} className={`group min-w-0 flex-1 text-left ${t.ring}`}>
+                        <span className={`block truncate text-[15px] font-medium leading-snug ${t.text}`}>{displayName}</span>
+                        <span className={`mt-0.5 block font-mono text-[10px] ${t.text3}`}>
                           Creada {new Date(op.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </span>
                       </button>
                     )}
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <button onClick={() => { setRenamingId(op.id); setRenameValue(op.name) }}
-                        className={iconBtn} title="Renombrar" aria-label="Renombrar apertura"><PencilIcon /></button>
+                        className={ghostIconBtn} title="Renombrar" aria-label="Renombrar apertura"><PencilIcon /></button>
                       <button onClick={async () => { if (confirm(`¿Eliminar "${op.name}"?`)) { await deleteOpening(op.id); await loadRepertoire(color) } }}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/25 text-red-400 transition-colors hover:bg-red-500/10" title="Eliminar" aria-label="Eliminar apertura"><TrashIcon /></button>
-                      <button onClick={() => loadOpening(op.id)} className={`${primaryBtn} px-4`}>
+                        className={dangerIconBtn} title="Eliminar" aria-label="Eliminar apertura"><TrashIcon /></button>
+                      <button onClick={() => loadOpening(op.id)} className={`${primaryBtn} ml-1 px-4 py-2 text-xs`}>
                         Abrir
                         <ArrowRightIcon />
                       </button>
@@ -2230,8 +2236,8 @@ export default function Openings() {
                     return (
                       <div key={folderName} className={`overflow-hidden rounded-xl border ${t.border} ${t.bg2}`}>
                         {renamingFolder === folderName ? (
-                          <div className="flex items-center gap-2 px-5 py-4">
-                            <span className={t.text3}><FolderIcon open size={18} /></span>
+                          <div className="flex items-center gap-3 px-5 py-4">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${accentColor}14`, color: accentColor }}><FolderIcon open size={18} /></span>
                             <input
                               autoFocus
                               value={renameFolderValue}
@@ -2252,21 +2258,21 @@ export default function Openings() {
                         ) : (
                           <div className="flex items-center gap-3 px-5 py-4">
                             <button onClick={() => toggleFolder(folderName)} className={`flex min-w-0 flex-1 items-center gap-3 text-left ${t.ring}`}>
-                              <span className={`shrink-0 ${t.accentText}`}><FolderIcon open={isOpen} size={20} /></span>
-                              <span className={`min-w-0 flex-1 truncate font-display text-2xl leading-tight ${t.text}`}>{folderName}</span>
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${accentColor}14`, color: accentColor }}><FolderIcon open={isOpen} size={19} /></span>
+                              <span className={`min-w-0 flex-1 truncate font-display text-xl leading-tight ${t.text}`}>{folderName}</span>
                               <span className={`shrink-0 font-mono text-[10px] tabular-nums ${t.text3}`}>{items.length} {items.length === 1 ? 'apertura' : 'aperturas'}</span>
                               <span className={`shrink-0 transition-transform ${t.text3} ${isOpen ? 'rotate-180' : ''}`}><ChevronDownIcon /></span>
                             </button>
-                            <div className="flex shrink-0 items-center gap-2">
+                            <div className="flex shrink-0 items-center gap-1.5">
                               <button
                                 onClick={() => { setRenamingFolder(folderName); setRenameFolderValue(folderName) }}
-                                className={iconBtn}
+                                className={ghostIconBtn}
                                 title="Renombrar carpeta"
                                 aria-label="Renombrar carpeta"
                               ><PencilIcon /></button>
                               <button
                                 onClick={() => deleteFolder(folderName, items)}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/25 text-red-400 transition-colors hover:bg-red-500/10"
+                                className={dangerIconBtn}
                                 title="Eliminar carpeta y todo su contenido"
                                 aria-label="Eliminar carpeta"
                               ><TrashIcon /></button>
@@ -2274,9 +2280,13 @@ export default function Openings() {
                           </div>
                         )}
                         {isOpen && (
-                          <div className={`border-t ${t.border}`}>
-                            <div className="divide-y" style={{ borderColor: 'transparent' }}>
-                              {items.map(op => <OpeningRow key={op.id} op={op} />)}
+                          <div style={{ borderTop: `1px solid ${dark ? '#1E1E2C' : '#E7DFCE'}` }}>
+                            <div>
+                              {items.map((op, i) => (
+                                <div key={op.id} style={i > 0 ? { borderTop: `1px solid ${dark ? '#1E1E2C' : '#E7DFCE'}` } : undefined}>
+                                  <OpeningRow op={op} />
+                                </div>
+                              ))}
                             </div>
                             <div className={`border-t ${t.border} p-3`}>
                               <button
@@ -2297,8 +2307,12 @@ export default function Openings() {
                       <div className={`border-b ${t.border} px-5 py-3`}>
                         <p className={`font-mono text-[10px] ${t.text3}`}>Sin carpeta</p>
                       </div>
-                      <div className={`divide-y ${t.border}`}>
-                        {standalone.map(op => <OpeningRow key={op.id} op={op} />)}
+                      <div>
+                        {standalone.map((op, i) => (
+                          <div key={op.id} style={i > 0 ? { borderTop: `1px solid ${dark ? '#1E1E2C' : '#E7DFCE'}` } : undefined}>
+                            <OpeningRow op={op} />
+                          </div>
+                        ))}
                       </div>
                     </div>
                   )}
