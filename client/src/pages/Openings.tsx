@@ -535,7 +535,7 @@ function flatAll(nodes: TreeNode[]): TreeNode[] {
 }
 
 function TrieCanvas({
-  roots, selectedId, onSelect, t, accentColor, dark, collapsed, onToggleCollapse, onExpandAll, annotations
+  roots, selectedId, onSelect, t, accentColor, dark, collapsed, onToggleCollapse, onExpandAll, annotations, focusId = null
 }: {
   roots: TreeNode[]
   selectedId: number | null
@@ -547,11 +547,13 @@ function TrieCanvas({
   onToggleCollapse: (id: number) => void
   onExpandAll: () => void
   annotations: Record<number, { text: string; symbol: string }>
+  focusId?: number | null
 }) {
   const [offset, setOffset] = useState({ x: 60, y: 60 })
   const [scale, setScale] = useState(1)
   const [dragging, setDragging] = useState(false)
   const dragStart = useRef({ x: 0, y: 0, ox: 0, oy: 0 })
+  const canvasRef = useRef<HTMLDivElement>(null)
 
   const positions = useMemo(() => {
     // Build a filtered tree respecting collapsed state
@@ -569,6 +571,20 @@ function TrieCanvas({
     }
     return flatFiltered(roots)
   }, [roots, collapsed])
+
+  useEffect(() => {
+    if (focusId == null) return
+    const p = positions.get(focusId)
+    const el = canvasRef.current
+    if (!p || !el) return
+    const rect = el.getBoundingClientRect()
+    setOffset({
+      x: rect.width / 2 - (p.x + N_W / 2) * scale,
+      y: rect.height / 2 - (p.y + N_H / 2) * scale,
+    })
+    // Centrar solo cuando cambia el nodo enfocado o el layout (p. ej. al expandir ancestros)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusId, positions])
 
   let maxX = 0, maxY = 0
   for (const { x, y } of positions.values()) {
@@ -620,6 +636,7 @@ function TrieCanvas({
 
   return (
     <div
+      ref={canvasRef}
       className="flex-1 relative overflow-hidden"
       style={{ cursor: dragging ? 'grabbing' : 'grab', userSelect: 'none', minHeight: 0 }}
       onWheel={onWheel}
@@ -820,6 +837,7 @@ export default function Openings() {
   const [selectedNodeId, setSelectedNodeId] = useState<number | null>(null)
   const [selectedFen, setSelectedFen] = useState(INITIAL_FEN)
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set())
+  const [focusNodeId, setFocusNodeId] = useState<number | null>(null)
 
   // Training state
   const [trainLine, setTrainLine] = useState<OpeningNode[]>([])
@@ -998,8 +1016,10 @@ export default function Openings() {
       }
       collapseDeep(roots)
       setCollapsed(initialCollapsed)
+      setFocusNodeId(null)
       setScreen('opening')
-    } catch (e) { console.error(e) }
+      return data
+    } catch (e) { console.error(e); return null }
     finally { setLoading(false) }
   }
 
@@ -1911,6 +1931,7 @@ export default function Openings() {
                 onToggleCollapse={toggleCollapse}
                 onExpandAll={() => setCollapsed(new Set())}
                 annotations={annotations}
+                focusId={focusNodeId}
               />
             </div>
 
@@ -2458,9 +2479,18 @@ export default function Openings() {
           onClose={() => setShowSearch(false)}
           onOpenMatch={async (match) => {
             setShowSearch(false)
-            await loadOpening(match.openingId)
+            const tree = await loadOpening(match.openingId)
+            if (tree) {
+              const ancestors = getLineToNode(tree.nodes, match.nodeId).slice(0, -1)
+              setCollapsed(prev => {
+                const next = new Set(prev)
+                ancestors.forEach(n => next.delete(n.id))
+                return next
+              })
+            }
             setSelectedNodeId(match.nodeId)
             setSelectedFen(match.fen)
+            setFocusNodeId(match.nodeId)
           }}
         />
       )}
@@ -2558,6 +2588,7 @@ function PositionSearch({ color, openings, existingFolders, dark, t, accentColor
   const [board, setBoard] = useState<BoardSquare[][]>(() => fenToBoard(INITIAL_FEN))
   const [tool, setTool] = useState<SearchTool>('move')
   const [turn, setTurn] = useState<'white' | 'black'>(color)
+  const [view, setView] = useState<'white' | 'black'>('white')
   const [scope, setScope] = useState<SearchScope>('all')
   const [folder, setFolder] = useState('')
   const [openingId, setOpeningId] = useState('')
@@ -2685,7 +2716,7 @@ function PositionSearch({ color, openings, existingFolders, dark, t, accentColor
                 id="position-search-board"
                 boardWidth={boardSize}
                 position={fen}
-                boardOrientation="white"
+                boardOrientation={view}
                 arePiecesDraggable={tool === 'move'}
                 onPieceDrop={handleDrop}
                 onSquareClick={handleSquareClick}
@@ -2712,6 +2743,13 @@ function PositionSearch({ color, openings, existingFolders, dark, t, accentColor
               <span className={`font-mono text-[10px] ${t.text3}`}>Turno</span>
               {(['white', 'black'] as const).map(c => (
                 <button key={c} onClick={() => setTurn(c)} className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${t.ring} ${turn === c ? `${t.accentBg} ${t.accentInk} border-transparent` : `${t.border} ${t.text2} ${t.hoverText}`}`}>
+                  {c === 'white' ? 'Blancas' : 'Negras'}
+                </button>
+              ))}
+              <span className="mx-1 hidden h-4 w-px sm:block" style={{ backgroundColor: dark ? '#252535' : '#D4CABF' }} />
+              <span className={`font-mono text-[10px] ${t.text3}`}>Vista</span>
+              {(['white', 'black'] as const).map(c => (
+                <button key={c} onClick={() => setView(c)} aria-pressed={view === c} className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${t.ring} ${view === c ? `${t.accentBg} ${t.accentInk} border-transparent` : `${t.border} ${t.text2} ${t.hoverText}`}`}>
                   {c === 'white' ? 'Blancas' : 'Negras'}
                 </button>
               ))}
