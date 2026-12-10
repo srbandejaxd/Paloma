@@ -145,6 +145,15 @@ function ArrowRightIcon() {
   )
 }
 
+function SearchIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+  )
+}
+
 function PlayIcon() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -832,6 +841,7 @@ export default function Openings() {
 
   // Import / create state
   const [showImport, setShowImport] = useState(false)
+  const [showSearch, setShowSearch] = useState(false)
   const [importFolder, setImportFolder] = useState('')
   const [importTitle, setImportTitle] = useState('')
   const [importFocusFolder, setImportFocusFolder] = useState(false)
@@ -2101,6 +2111,10 @@ export default function Openings() {
               {openings.length} {openings.length === 1 ? 'apertura' : 'aperturas'} · {color === 'white' ? 'Blancas' : 'Negras'}
             </p>
             <div className="flex flex-wrap items-center gap-2">
+              <button onClick={() => setShowSearch(true)} className={ghostBtn}>
+                <SearchIcon />
+                Buscar posición
+              </button>
               <button onClick={() => openCreateOpening(true)} className={ghostBtn}>
                 <FolderIcon size={15} />
                 Nueva carpeta
@@ -2433,7 +2447,409 @@ export default function Openings() {
         </div>
       )}
 
+      {showSearch && (
+        <PositionSearch
+          color={color}
+          openings={openings}
+          existingFolders={existingFolders}
+          dark={dark}
+          t={t}
+          accentColor={accentColor}
+          onClose={() => setShowSearch(false)}
+          onOpenMatch={async (match) => {
+            setShowSearch(false)
+            await loadOpening(match.openingId)
+            setSelectedNodeId(match.nodeId)
+            setSelectedFen(match.fen)
+          }}
+        />
+      )}
+
       <SiteFooter />
+    </div>
+  )
+}
+
+// ─── POSITION SEARCH ──────────────────────────────────────────────────────────
+
+type BoardSquare = string | null
+
+function fenToBoard(fen: string): BoardSquare[][] {
+  const placement = fen.split(' ')[0] || ''
+  const rows = placement.split('/')
+  const board: BoardSquare[][] = []
+  for (let r = 0; r < 8; r++) {
+    const row: BoardSquare[] = []
+    const rankStr = rows[r] || ''
+    for (const ch of rankStr) {
+      if (/\d/.test(ch)) {
+        for (let i = 0; i < Number(ch); i++) row.push(null)
+      } else {
+        row.push(`${ch === ch.toUpperCase() ? 'w' : 'b'}${ch.toUpperCase()}`)
+      }
+    }
+    while (row.length < 8) row.push(null)
+    board.push(row.slice(0, 8))
+  }
+  return board
+}
+
+function boardToPlacement(board: BoardSquare[][]): string {
+  return board.map(row => {
+    let out = ''
+    let empty = 0
+    for (const sq of row) {
+      if (!sq) { empty++; continue }
+      if (empty) { out += String(empty); empty = 0 }
+      const type = sq[1]
+      out += sq[0] === 'w' ? type : type.toLowerCase()
+    }
+    if (empty) out += String(empty)
+    return out
+  }).join('/')
+}
+
+function placementOfFen(fen: string): string {
+  return fen.split(' ')[0] || ''
+}
+
+function squareToCoords(square: string): { row: number; col: number } | null {
+  const col = 'abcdefgh'.indexOf(square[0])
+  const rank = Number(square[1])
+  if (col < 0 || !rank) return null
+  return { row: 8 - rank, col }
+}
+
+function formatNodeLine(nodes: OpeningNode[]): string {
+  const parts: string[] = []
+  nodes.forEach((n, i) => {
+    if (n.color === 'white') parts.push(`${n.moveNumber}. ${n.move}`)
+    else if (i === 0 || nodes[i - 1].color === 'black') parts.push(`${n.moveNumber}… ${n.move}`)
+    else parts.push(n.move)
+  })
+  return parts.join(' ')
+}
+
+interface SearchMatch {
+  openingId: number
+  openingName: string
+  folder: string | null
+  title: string
+  nodeId: number
+  fen: string
+  moveNumber: number
+  move: string
+  line: string
+}
+
+type SearchScope = 'all' | 'folder' | 'opening'
+type SearchTool = 'move' | 'erase' | BoardSquare
+
+function PositionSearch({ color, openings, existingFolders, dark, t, accentColor, onClose, onOpenMatch }: {
+  color: Color
+  openings: Opening[]
+  existingFolders: string[]
+  dark: boolean
+  t: Record<string, string>
+  accentColor: string
+  onClose: () => void
+  onOpenMatch: (match: SearchMatch) => void
+}) {
+  const [board, setBoard] = useState<BoardSquare[][]>(() => fenToBoard(INITIAL_FEN))
+  const [tool, setTool] = useState<SearchTool>('move')
+  const [turn, setTurn] = useState<'white' | 'black'>(color)
+  const [scope, setScope] = useState<SearchScope>('all')
+  const [folder, setFolder] = useState('')
+  const [openingId, setOpeningId] = useState('')
+  const [boardSize, setBoardSize] = useState(440)
+  const [searching, setSearching] = useState(false)
+  const [searched, setSearched] = useState(0)
+  const [totalCandidates, setTotalCandidates] = useState(0)
+  const [matches, setMatches] = useState<SearchMatch[] | null>(null)
+  const [searchError, setSearchError] = useState<string | null>(null)
+  const treeCacheRef = useRef(new Map<number, OpeningTree>())
+
+  useEffect(() => {
+    const update = () => setBoardSize(Math.max(260, Math.min(440, window.innerWidth - 96)))
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+
+  const placement = boardToPlacement(board)
+  const fen = `${placement} ${turn === 'white' ? 'w' : 'b'} - - 0 1`
+  const candidates = scope === 'opening'
+    ? openings.filter(op => String(op.id) === openingId)
+    : scope === 'folder'
+      ? openings.filter(op => splitOpeningName(op.name).folder === folder)
+      : openings
+
+  function setSquare(square: string, value: BoardSquare) {
+    const coords = squareToCoords(square)
+    if (!coords) return
+    setBoard(prev => prev.map((row, r) => r === coords.row
+      ? row.map((sq, c) => c === coords.col ? value : sq)
+      : row))
+  }
+
+  function handleSquareClick(square: string) {
+    if (tool === 'move') return
+    setSquare(square, tool === 'erase' ? null : tool)
+  }
+
+  function handleDrop(sourceSquare: string, targetSquare: string): boolean {
+    if (tool !== 'move') return false
+    const from = squareToCoords(sourceSquare)
+    const to = squareToCoords(targetSquare)
+    if (!from || !to) return false
+    setBoard(prev => {
+      const piece = prev[from.row][from.col]
+      if (!piece) return prev
+      return prev.map((row, r) => row.map((sq, c) => {
+        if (r === from.row && c === from.col) return null
+        if (r === to.row && c === to.col) return piece
+        return sq
+      }))
+    })
+    return true
+  }
+
+  async function runSearch() {
+    if (scope === 'folder' && !folder) { setSearchError('Elige una carpeta'); return }
+    if (scope === 'opening' && !openingId) { setSearchError('Elige una apertura'); return }
+    setSearching(true)
+    setSearchError(null)
+    setMatches(null)
+    setSearched(0)
+    setTotalCandidates(candidates.length)
+    const found: SearchMatch[] = []
+    try {
+      for (let i = 0; i < candidates.length; i++) {
+        const op = candidates[i]
+        let tree = treeCacheRef.current.get(op.id)
+        if (!tree) {
+          tree = await fetchOpeningTree(op.id)
+          treeCacheRef.current.set(op.id, tree)
+        }
+        const { folder: opFolder, title: opTitle } = splitOpeningName(op.name)
+        for (const node of tree.nodes) {
+          if (placementOfFen(node.fen) === placement) {
+            found.push({
+              openingId: op.id,
+              openingName: op.name,
+              folder: opFolder,
+              title: opTitle,
+              nodeId: node.id,
+              fen: node.fen,
+              moveNumber: node.moveNumber,
+              move: node.move,
+              line: formatNodeLine(getLineToNode(tree.nodes, node.id)),
+            })
+          }
+        }
+        setSearched(i + 1)
+      }
+      setMatches(found)
+    } catch {
+      setSearchError('No se pudieron cargar las variantes para buscar. Inténtalo de nuevo.')
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  const palette: { code: string; label: string }[] = [
+    ...['K', 'Q', 'R', 'B', 'N', 'P'].map(p => ({ code: `w${p}`, label: `Blanca ${p}` })),
+    ...['K', 'Q', 'R', 'B', 'N', 'P'].map(p => ({ code: `b${p}`, label: `Negra ${p}` })),
+  ]
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6" role="dialog" aria-modal="true" aria-label="Buscar posición en el repertorio">
+      <div className={`max-h-full w-full max-w-5xl overflow-y-auto rounded-xl border ${t.border} ${t.bg2} ${t.text} p-6 md:p-8`}>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className={`font-mono text-[10px] ${t.text3}`}>Buscador · {color === 'white' ? 'Blancas' : 'Negras'}</p>
+            <h3 className={`mt-2 font-display text-3xl leading-tight ${t.text}`}>Buscar una posición.</h3>
+            <p className={`mt-2 max-w-xl text-sm leading-relaxed ${t.text2}`}>
+              Coloca la posición en el tablero y te digo si está en tus variantes y dónde.
+            </p>
+          </div>
+          <button onClick={onClose} className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${t.border} ${t.text3} ${t.hoverText} ${t.ring}`} aria-label="Cerrar buscador">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
+          <div>
+            <div className="board-shadow overflow-hidden rounded-sm">
+              <Chessboard
+                id="position-search-board"
+                boardWidth={boardSize}
+                position={fen}
+                boardOrientation="white"
+                arePiecesDraggable={tool === 'move'}
+                onPieceDrop={handleDrop}
+                onSquareClick={handleSquareClick}
+                customDarkSquareStyle={{ backgroundColor: '#b58863' }}
+                customLightSquareStyle={{ backgroundColor: '#f0d9b5' }}
+                customBoardStyle={{ borderRadius: '2px', maxWidth: '100%' }}
+              />
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button onClick={() => setTool('move')} className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${t.ring} ${tool === 'move' ? `${t.accentBg} ${t.accentInk} border-transparent` : `${t.border} ${t.text2} ${t.hoverText}`}`}>
+                Mover
+              </button>
+              <button onClick={() => setTool('erase')} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${t.ring} ${tool === 'erase' ? `${t.accentBg} ${t.accentInk} border-transparent` : `${t.border} ${t.text2} ${t.hoverText}`}`}>
+                <TrashIcon /> Borrar
+              </button>
+              <button onClick={() => setBoard(fenToBoard(INITIAL_FEN))} className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${t.border} ${t.text2} ${t.hoverText} ${t.ring}`}>
+                Inicial
+              </button>
+              <button onClick={() => setBoard(Array.from({ length: 8 }, () => Array(8).fill(null)))} className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${t.border} ${t.text2} ${t.hoverText} ${t.ring}`}>
+                Vaciar
+              </button>
+              <span className="mx-1 hidden h-4 w-px sm:block" style={{ backgroundColor: dark ? '#252535' : '#D4CABF' }} />
+              <span className={`font-mono text-[10px] ${t.text3}`}>Turno</span>
+              {(['white', 'black'] as const).map(c => (
+                <button key={c} onClick={() => setTurn(c)} className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${t.ring} ${turn === c ? `${t.accentBg} ${t.accentInk} border-transparent` : `${t.border} ${t.text2} ${t.hoverText}`}`}>
+                  {c === 'white' ? 'Blancas' : 'Negras'}
+                </button>
+              ))}
+            </div>
+
+            <div className={`mt-4 rounded-lg border ${t.border} ${t.bg3} p-3`}>
+              <p className={`font-mono text-[10px] ${t.text3}`}>Piezas · elige una y haz clic en una casilla</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {palette.map(piece => (
+                  <button
+                    key={piece.code}
+                    type="button"
+                    onClick={() => setTool(prev => prev === piece.code ? 'move' : piece.code)}
+                    aria-label={`Colocar ${piece.label}`}
+                    aria-pressed={tool === piece.code}
+                    className={`h-9 w-9 rounded-lg border p-1 transition-colors ${t.ring} ${tool === piece.code ? 'border-transparent' : `${t.border} ${t.hoverBg}`}`}
+                    style={tool === piece.code ? { backgroundColor: accentColor } : undefined}
+                  >
+                    <img src={`/pieces/${piece.code}.svg`} alt="" className="pointer-events-none h-full w-full" draggable={false} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <p className={`font-mono text-[10px] ${t.text3}`}>Dónde buscar</p>
+            <div className={`mt-3 inline-flex w-full rounded-lg border ${t.border} ${t.bg} p-1 sm:w-auto`} role="tablist" aria-label="Ámbito de búsqueda">
+              {([
+                { id: 'all', label: 'Todo el repertorio' },
+                { id: 'folder', label: 'Una carpeta' },
+                { id: 'opening', label: 'Una apertura' },
+              ] as { id: SearchScope; label: string }[]).map(option => (
+                <button
+                  key={option.id}
+                  role="tab"
+                  aria-selected={scope === option.id}
+                  onClick={() => { setScope(option.id); setMatches(null); setSearchError(null) }}
+                  className={`flex-1 rounded-md px-3 py-2.5 text-xs font-medium transition-colors sm:flex-none ${t.ring} ${scope === option.id ? `${t.accentBg} ${t.accentInk}` : `${t.text2} ${t.hoverText}`}`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+
+            {scope === 'folder' && (
+              <div className="mt-4">
+                <label htmlFor="search-folder" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Carpeta</label>
+                <select
+                  id="search-folder"
+                  value={folder}
+                  onChange={e => setFolder(e.target.value)}
+                  style={{ colorScheme: dark ? 'dark' : 'light' }}
+                  className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
+                >
+                  <option value="">Elige una carpeta…</option>
+                  {existingFolders.map(f => <option key={f} value={f}>{f}</option>)}
+                </select>
+              </div>
+            )}
+
+            {scope === 'opening' && (
+              <div className="mt-4">
+                <label htmlFor="search-opening" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Apertura</label>
+                <select
+                  id="search-opening"
+                  value={openingId}
+                  onChange={e => setOpeningId(e.target.value)}
+                  style={{ colorScheme: dark ? 'dark' : 'light' }}
+                  className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
+                >
+                  <option value="">Elige una apertura…</option>
+                  {openings.map(op => <option key={op.id} value={op.id}>{op.name}</option>)}
+                </select>
+              </div>
+            )}
+
+            <p className={`mt-3 font-mono text-[10px] tabular-nums ${t.text3}`}>
+              {searching
+                ? `Buscando en ${searched}/${totalCandidates} aperturas…`
+                : `${candidates.length} ${candidates.length === 1 ? 'apertura a revisar' : 'aperturas a revisar'}`}
+            </p>
+
+            <button
+              onClick={runSearch}
+              disabled={searching || candidates.length === 0}
+              className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-opacity disabled:opacity-50 ${t.ring}`}
+              style={{ backgroundColor: accentColor, color: dark ? '#0A0A0F' : '#F5F0E8' }}
+            >
+              <SearchIcon />
+              {searching ? 'Buscando…' : 'Buscar esta posición'}
+            </button>
+
+            {searchError && (
+              <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400" role="alert">
+                {searchError}
+              </div>
+            )}
+
+            {matches !== null && !searching && (
+              <div className="mt-6">
+                {matches.length > 0 ? (
+                  <>
+                    <p className={`font-display text-2xl ${t.text}`}>
+                      Está en tus variantes <span style={{ color: accentColor }}>({matches.length})</span>
+                    </p>
+                    <div className={`mt-4 overflow-hidden rounded-xl border ${t.border} ${t.bg}`}>
+                      {matches.map((match, i) => (
+                        <button
+                          key={`${match.openingId}-${match.nodeId}`}
+                          onClick={() => onOpenMatch(match)}
+                          className={`flex w-full items-center justify-between gap-4 px-4 py-4 text-left transition-colors ${t.ring} ${t.hoverBg} ${i < matches.length - 1 ? `border-b ${t.border}` : ''}`}
+                        >
+                          <span className="min-w-0">
+                            {match.folder && <span className={`block font-mono text-[10px] ${t.text3}`}>{match.folder}</span>}
+                            <span className={`block truncate font-display text-xl leading-tight ${t.text}`}>{match.title}</span>
+                            <span className={`mt-1 block truncate font-mono text-[11px] ${t.text2}`}>{match.line}</span>
+                          </span>
+                          <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px]" style={{ color: accentColor }}>
+                            Ir <ArrowRightIcon />
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className={`rounded-xl border ${t.border} ${t.bg} px-5 py-6`}>
+                    <p className={`font-display text-2xl ${t.text}`}>No está en tus variantes.</p>
+                    <p className={`mt-2 text-sm leading-relaxed ${t.text2}`}>
+                      Revisa la colocación de las piezas o amplía el ámbito de búsqueda e inténtalo de nuevo.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
