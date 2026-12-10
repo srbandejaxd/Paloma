@@ -220,6 +220,9 @@ function IconBook({ className = '' }: IconProps) {
 function IconPlay({ className = '' }: IconProps) {
   return (<svg width="16" height="16" viewBox="0 0 24 24" {...iconBase} className={className}><polygon points="7 4 20 12 7 20 7 4"/></svg>)
 }
+function IconBranch({ className = '' }: IconProps) {
+  return (<svg width="14" height="14" viewBox="0 0 24 24" {...iconBase} className={className}><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 7.5v9"/><path d="M18 7.5c0 5-6 3.5-9 6"/></svg>)
+}
 function IconClock({ className = '' }: IconProps) {
   return (<svg width="15" height="15" viewBox="0 0 24 24" {...iconBase} className={className}><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>)
 }
@@ -389,6 +392,7 @@ export default function Endings() {
   const [mode, setMode] = useState<'estudiar' | 'jugar'>('estudiar')
   const [showComment, setShowComment] = useState(false)
   const [studying, setStudying] = useState(false)
+  const [readingOnly, setReadingOnly] = useState(false)
   const [playGame, setPlayGame] = useState<Chess | null>(null)
   const [playFen, setPlayFen] = useState('')
   const [userColor, setUserColor] = useState<'white' | 'black'>('white')
@@ -450,6 +454,7 @@ export default function Endings() {
   function loadEnding(ending: EndingItem, practice: boolean) {
     if (timerRunning) recordResult('derrota')
     setStudying(false)
+    setReadingOnly(false)
     setMode('estudiar')
     setPlayStarted(false)
     setTimer(0)
@@ -460,6 +465,7 @@ export default function Endings() {
     const sf = fenMatch ? fenMatch[1] : INITIAL_FEN
     const ic = introOf(ending.pgn)
     const { nodes: impNodes, annotationMap } = parsePgnToNodes(ending.pgn)
+    const isReadingOnly = !fenMatch && impNodes.every(n => n.move === '--')
     const idMap = new Map<string, number>()
     let counter = 1
     for (const n of impNodes) { if (!idMap.has(n.tempId)) idMap.set(n.tempId, counter++) }
@@ -494,6 +500,8 @@ export default function Endings() {
       setNodeMap(nm)
       setStartFen(sf)
       setIntroComment(ic)
+      setReadingOnly(isReadingOnly)
+      if (isReadingOnly) setStudying(true)
     }
   }
 
@@ -606,6 +614,7 @@ export default function Endings() {
     setSelectedFen(startFen)
     setMode('estudiar')
     setStudying(false)
+    setReadingOnly(false)
     setPlayStarted(false)
     setTimerRunning(false)
   }
@@ -712,36 +721,53 @@ export default function Endings() {
     return ''
   }
 
-  function collectLines(startNodes: EndNode[]): { depth: number; nodes: EndNode[] }[] {
-    const lines: { depth: number; nodes: EndNode[] }[] = []
-    function buildLine(node: EndNode, depth: number) {
+  function collectLines(startNodes: EndNode[]): { depth: number; nodes: EndNode[]; branchLabel: string | null }[] {
+    const lines: { depth: number; nodes: EndNode[]; branchLabel: string | null }[] = []
+    function buildLine(node: EndNode, depth: number, branchLabel: string | null = null) {
       const line: EndNode[] = []
       let cur: EndNode | null = node
       while (cur) {
         line.push(cur)
         cur = cur.children[0] ?? null
       }
-      lines.push({ depth, nodes: line })
+      lines.push({ depth, nodes: line, branchLabel })
       for (const n of line) {
         for (let i = 1; i < n.children.length; i++) {
-          buildLine(n.children[i], depth + 1)
+          buildLine(n.children[i], depth + 1, `Desde ${branchPrefix(n)} ${n.move}`)
         }
       }
     }
-    for (const r of startNodes) buildLine(r, 0)
+    startNodes.forEach((r, i) => buildLine(r, 0, i > 0 ? 'Desde la posición inicial' : null))
     return lines
+  }
+
+  function branchPrefix(n: EndNode): string {
+    return n.color === 'white' ? `${n.moveNumber}.` : `${n.moveNumber}…`
   }
 
   function renderMoveLines(startNodes: EndNode[], selectedId: number | null, onSelect: (id: number | null) => void, map: Map<number, EndNode>): JSX.Element {
     const lines = collectLines(startNodes)
     return (
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {lines.map((line, li) => (
           <div
             key={li}
-            style={{ marginLeft: Math.min(line.depth, 5) * 16 }}
-            className={`flex flex-wrap items-center gap-x-1 gap-y-1 ${line.depth > 0 ? `border-l ${t.border} pl-3` : ''}`}
+            style={{
+              marginLeft: Math.min(line.depth, 5) * 20,
+              borderLeftColor: line.depth > 0 || line.branchLabel ? `${accentColor}80` : undefined,
+            }}
+            className={`flex flex-wrap items-center gap-x-1 gap-y-1.5 ${line.depth > 0 || line.branchLabel ? 'border-l-2 pl-3' : ''}`}
           >
+            {line.branchLabel && (
+              <span
+                className="mr-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold"
+                style={{ backgroundColor: `${accentColor}1F`, color: accentColor }}
+                title="Esta variante se bifurca en esa jugada"
+              >
+                <IconBranch />
+                {line.branchLabel}
+              </span>
+            )}
             {line.nodes.map(n => {
               const active = selectedId === n.id
               return (
@@ -761,10 +787,24 @@ export default function Endings() {
     )
   }
 
-  function Viewer({ roots, selectedId, selectedFen, nodeMap, onSelect, onHome, onPrevMove, onNextMove, startFen, introComment }: {
+  function Viewer({ roots, selectedId, selectedFen, nodeMap, onSelect, onHome, onPrevMove, onNextMove, startFen, introComment, readingOnly = false }: {
     roots: EndNode[]; selectedId: number | null; selectedFen: string; nodeMap: Map<number, EndNode>;
-    onSelect: (id: number | null) => void; onHome: () => void; onPrevMove: () => void; onNextMove: () => void; startFen: string; introComment: string;
+    onSelect: (id: number | null) => void; onHome: () => void; onPrevMove: () => void; onNextMove: () => void; startFen: string; introComment: string; readingOnly?: boolean;
   }) {
+    if (readingOnly) {
+      return (
+        <div className="max-w-3xl">
+          <p className={`font-mono text-[11px] ${t.text3} mb-2`}>Lectura</p>
+          <h3 className={`font-display text-2xl md:text-3xl ${t.text} leading-tight`}>Texto introductorio.</h3>
+          <div className={`mt-6 border-l ${t.border} pl-4 md:pl-5`}>
+            <p className={`text-sm md:text-[15px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${t.text2}`}>
+              {introComment ? normalizeComment(introComment) : 'Sin texto para esta posición.'}
+            </p>
+          </div>
+          <p className={`mt-8 font-mono text-[11px] ${t.text3}`}>Usa los controles superiores para avanzar a la siguiente posición.</p>
+        </div>
+      )
+    }
     const node = selectedId != null ? nodeMap.get(selectedId) ?? null : null
     const turn = selectedFen.split(' ')[1] === 'w' ? 'blancas' : 'negras'
     const canNext = node ? node.children.length > 0 : roots.length > 0
@@ -806,7 +846,7 @@ export default function Endings() {
 
           <div className={`mt-6 border-l ${t.border} pl-4 md:pl-5`}>
             <p className={`font-mono text-[11px] ${t.text3} mb-2`}>Comentario</p>
-            <p className={`text-sm md:text-[15px] leading-relaxed whitespace-pre-wrap ${comment ? t.text2 : t.text3}`}>
+            <p className={`text-sm md:text-[15px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${comment ? t.text2 : t.text3}`}>
               {comment ? normalizeComment(comment) : 'Sin comentario para esta posición.'}
             </p>
           </div>
@@ -1293,6 +1333,7 @@ export default function Endings() {
                     <button onClick={() => goToTheoryEnding(-1)} disabled={theoryIdx <= 0} className={iconBtn} aria-label="Final anterior" title="Final anterior"><IconChevronLeft /></button>
                     <button onClick={() => goToTheoryEnding(1)} disabled={theoryIdx < 0 || theoryIdx >= flatTheory.length - 1} className={iconBtn} aria-label="Final siguiente" title="Final siguiente"><IconChevronRight /></button>
                   </div>
+                  {!readingOnly && (
                   <div className={`inline-flex p-1 rounded-lg ${t.bg3}`}>
                     <button
                       onClick={startTheoryStudy}
@@ -1309,6 +1350,7 @@ export default function Endings() {
                       <IconPlay /> Jugar
                     </button>
                   </div>
+                  )}
                 </div>
               </ReaderHeader>
 
@@ -1325,6 +1367,7 @@ export default function Endings() {
                     onHome={viewerHome}
                     onPrevMove={() => stepViewer(-1)}
                     onNextMove={() => stepViewer(1)}
+                    readingOnly={readingOnly}
                   />
                 ) : (
                   <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start">
