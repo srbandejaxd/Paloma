@@ -474,9 +474,15 @@ export default function Puzzles() {
                   placeholder="Elige una categoría…"
                   ariaLabel="Categoría"
                 />
-                <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
+                <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
                   {selectedCategory
-                    ? `${selectedCategoryStats.blocks} ${selectedCategoryStats.blocks === 1 ? 'bloque' : 'bloques'} · ${selectedCategoryStats.puzzles} ${selectedCategoryStats.puzzles === 1 ? 'puzzle' : 'puzzles'}`
+                    ? (
+                      <>
+                        <strong className={`font-bold ${t.accentText}`}>{selectedCategoryStats.blocks.toLocaleString('es-ES')}</strong> {selectedCategoryStats.blocks === 1 ? 'bloque' : 'bloques'}
+                        {' · '}
+                        <strong className={`font-bold ${t.accentText}`}>{selectedCategoryStats.puzzles.toLocaleString('es-ES')}</strong> {selectedCategoryStats.puzzles === 1 ? 'puzzle' : 'puzzles'}
+                      </>
+                    )
                     : 'Todas las categorías disponibles'}
                 </p>
               </div>
@@ -495,13 +501,17 @@ export default function Puzzles() {
                   placeholder={!selectedCategory ? 'Elige una categoría…' : !hasSubcategories ? 'Sin subcategorías' : 'Elige una subcategoría…'}
                   ariaLabel="Subcategoría"
                 />
-                <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
+                <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
                   {!selectedCategory
                     ? 'Primero elige una categoría'
                     : !hasSubcategories
                       ? 'Esta categoría no usa subcategorías'
                       : selectedSubcategory
-                        ? `${blocksToShow.length} ${blocksToShow.length === 1 ? 'bloque' : 'bloques'}`
+                        ? (
+                          <>
+                            <strong className={`font-bold ${t.accentText}`}>{blocksToShow.length.toLocaleString('es-ES')}</strong> {blocksToShow.length === 1 ? 'bloque' : 'bloques'}
+                          </>
+                        )
                         : 'Elige para filtrar bloques'}
                 </p>
               </div>
@@ -526,9 +536,13 @@ export default function Puzzles() {
                         : 'Elige un bloque…'}
                   ariaLabel="Bloque"
                 />
-                <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
+                <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
                   {selectedBlock
-                    ? `${selectedBlock.puzzleCount} ${selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}`
+                    ? (
+                      <>
+                        <strong className={`font-bold ${t.accentText}`}>{selectedBlock.puzzleCount.toLocaleString('es-ES')}</strong> {selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}
+                      </>
+                    )
                     : !selectedCategory
                       ? 'Primero elige una categoría'
                       : hasSubcategories && !selectedSubcategory
