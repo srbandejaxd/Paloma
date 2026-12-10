@@ -285,7 +285,7 @@ export default function Dashboard() {
             </p>
             <p className={`mt-6 max-w-2xl text-base md:text-lg leading-relaxed ${t.text2}`}>
               Tu panel de entrenamiento de ajedrez. Ciclos es la herramienta principal: cuatro
-              repasos del mismo material(Puzzles del libro WoodPecker) con descansos crecientes. Las demás herramientas — aperturas, finales,
+              repasos del mismo material ( Puzzles del libro WoodPecker ) con descansos crecientes. Las demás herramientas — aperturas, finales,
               táctica libre, puzzles, visión, ajedrez a ciegas, historial y ranking — cubren lo basico para tu mejora en el ajedrez.
             </p>
           </div>
