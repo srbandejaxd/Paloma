@@ -721,23 +721,23 @@ export default function Endings() {
     return ''
   }
 
-  function collectLines(startNodes: EndNode[]): { depth: number; nodes: EndNode[]; branchLabel: string | null }[] {
-    const lines: { depth: number; nodes: EndNode[]; branchLabel: string | null }[] = []
-    function buildLine(node: EndNode, depth: number, branchLabel: string | null = null) {
+  function collectLines(startNodes: EndNode[]): { depth: number; nodes: EndNode[]; branchLabel: string | null; branchFromId: number | null; branchRoot: boolean }[] {
+    const lines: { depth: number; nodes: EndNode[]; branchLabel: string | null; branchFromId: number | null; branchRoot: boolean }[] = []
+    function buildLine(node: EndNode, depth: number, branchLabel: string | null = null, branchFromId: number | null = null, branchRoot = false) {
       const line: EndNode[] = []
       let cur: EndNode | null = node
       while (cur) {
         line.push(cur)
         cur = cur.children[0] ?? null
       }
-      lines.push({ depth, nodes: line, branchLabel })
+      lines.push({ depth, nodes: line, branchLabel, branchFromId, branchRoot })
       for (const n of line) {
         for (let i = 1; i < n.children.length; i++) {
-          buildLine(n.children[i], depth + 1, `Desde ${branchPrefix(n)} ${n.move}`)
+          buildLine(n.children[i], depth + 1, `Desde ${branchPrefix(n)} ${n.move}`, n.id, false)
         }
       }
     }
-    startNodes.forEach((r, i) => buildLine(r, 0, i > 0 ? 'Desde la posición inicial' : null))
+    startNodes.forEach((r, i) => buildLine(r, 0, i > 0 ? 'Desde la posición inicial' : null, null, i > 0))
     return lines
   }
 
@@ -747,6 +747,18 @@ export default function Endings() {
 
   function renderMoveLines(startNodes: EndNode[], selectedId: number | null, onSelect: (id: number | null) => void, map: Map<number, EndNode>): JSX.Element {
     const lines = collectLines(startNodes)
+
+    function goToBranch(line: { branchFromId: number | null; branchRoot: boolean }) {
+      if (line.branchFromId != null) {
+        onSelect(line.branchFromId)
+        setTimeout(() => {
+          document.querySelector(`[data-move-id="${line.branchFromId}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+        }, 50)
+      } else if (line.branchRoot) {
+        onSelect(null)
+      }
+    }
+
     return (
       <div className="space-y-2">
         {lines.map((line, li) => (
@@ -759,20 +771,24 @@ export default function Endings() {
             className={`flex flex-wrap items-center gap-x-1 gap-y-1.5 ${line.depth > 0 || line.branchLabel ? 'border-l-2 pl-3' : ''}`}
           >
             {line.branchLabel && (
-              <span
-                className="mr-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold"
+              <button
+                type="button"
+                onClick={() => goToBranch(line)}
+                className={`mr-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition-opacity hover:opacity-75 ${focusRing}`}
                 style={{ backgroundColor: `${accentColor}1F`, color: accentColor }}
-                title="Esta variante se bifurca en esa jugada"
+                title={line.branchRoot ? 'Ir a la posición inicial' : 'Ir a esta jugada'}
+                aria-label={line.branchRoot ? 'Ir a la posición inicial' : `Ir a la jugada ${line.branchLabel.replace('Desde ', '')}`}
               >
                 <IconBranch />
                 {line.branchLabel}
-              </span>
+              </button>
             )}
             {line.nodes.map(n => {
               const active = selectedId === n.id
               return (
                 <button
                   key={n.id}
+                  data-move-id={n.id}
                   onClick={() => onSelect(n.id)}
                   className={`px-1.5 py-0.5 rounded font-mono text-[13px] transition-colors ${active ? '' : `${t.text2} ${t.hoverBg} ${t.hoverText}`} ${focusRing}`}
                   style={active ? { backgroundColor: accentColor, color: dark ? '#0A0A0F' : '#F5F0E8' } : undefined}
