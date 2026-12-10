@@ -99,7 +99,7 @@ const TOOLS: { icon: ToolName; name: string; sub: string; desc: string; tag?: 'p
     icon: 'cycles',
     name: 'Ciclos',
     sub: 'La Paloma, el método principal',
-    desc: 'Crea un macrociclo y recorre el mismo material (Libro WoodPecker) en cuatro repasos. Los descansos crecen, las sesiones se cronometran y cada vuelta debería costarte menos tiempo.',
+    desc: 'Crea un macrociclo y recorre los puzzles del libro Woodpecker en cuatro repasos. Los descansos crecen, las sesiones se cronometran y cada vuelta debería costarte menos tiempo.',
     tag: 'principal',
   },
   {
@@ -169,7 +169,7 @@ function ForgettingCurve({ accent, muted, rule }: { accent: string; muted: strin
       <path d="M32 168H332M32 18V168" stroke={rule} strokeWidth="1"/>
 
       <path
-        d="M40 38C120 62 220 128 326 152"
+        d="M40 32C120 58 220 128 326 152"
         fill="none"
         stroke={muted}
         strokeWidth="1.2"
@@ -178,7 +178,7 @@ function ForgettingCurve({ accent, muted, rule }: { accent: string; muted: strin
       />
 
       <path
-        d="M40 38C68 42 92 92 110 118L110 54C138 60 164 102 185 126L185 63C212 69 236 108 255 132L255 72C282 78 304 118 326 138"
+        d="M40 32C52 74 78 98 110 104L110 44C124 66 152 78 185 81L185 40C202 52 226 60 255 63L255 36C272 41 298 44 326 45"
         fill="none"
         stroke={accent}
         strokeWidth="1.8"
@@ -186,13 +186,13 @@ function ForgettingCurve({ accent, muted, rule }: { accent: string; muted: strin
         strokeLinejoin="round"
       />
 
-      {[[110, 54], [185, 63], [255, 72]].map(([x, y]) => (
+      {[[110, 44], [185, 40], [255, 36]].map(([x, y]) => (
         <g key={x}>
           <line x1={x} y1={y} x2={x} y2="168" stroke={rule} strokeWidth="0.8" strokeDasharray="2 4"/>
           <circle cx={x} cy={y} r="2.6" fill={accent}/>
         </g>
       ))}
-      <circle cx="40" cy="38" r="2.6" fill={accent}/>
+      <circle cx="40" cy="32" r="2.6" fill={accent}/>
 
       <text x="332" y="188" fill={muted} fontSize="8.5" fontFamily="'JetBrains Mono', monospace" textAnchor="end">tiempo</text>
       <text x="32" y="12" fill={muted} fontSize="8.5" fontFamily="'JetBrains Mono', monospace">retención</text>
