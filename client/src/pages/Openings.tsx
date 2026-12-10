@@ -535,7 +535,7 @@ function flatAll(nodes: TreeNode[]): TreeNode[] {
 }
 
 function TrieCanvas({
-  roots, selectedId, onSelect, t, accentColor, dark, collapsed, onToggleCollapse, onExpandAll, annotations, focusId = null
+  roots, selectedId, onSelect, t, accentColor, dark, collapsed, onToggleCollapse, onExpandAll, annotations, focusId = null, pathOnlyIds = null
 }: {
   roots: TreeNode[]
   selectedId: number | null
@@ -548,6 +548,7 @@ function TrieCanvas({
   onExpandAll: () => void
   annotations: Record<number, { text: string; symbol: string }>
   focusId?: number | null
+  pathOnlyIds?: Set<number> | null
 }) {
   const [offset, setOffset] = useState({ x: 60, y: 60 })
   const [scale, setScale] = useState(1)
@@ -556,21 +557,26 @@ function TrieCanvas({
   const canvasRef = useRef<HTMLDivElement>(null)
 
   const positions = useMemo(() => {
-    // Build a filtered tree respecting collapsed state
+    // Build a filtered tree respecting collapsed state (and path-only focus after search jumps)
     function filterTree(nodes: TreeNode[]): TreeNode[] {
-      return nodes.map(n => ({
-        ...n,
-        children: collapsed.has(n.id) ? [] : filterTree(n.children)
-      }))
+      return nodes
+        .filter(n => !pathOnlyIds || pathOnlyIds.has(n.id))
+        .map(n => ({
+          ...n,
+          children: collapsed.has(n.id) ? [] : filterTree(n.children)
+        }))
     }
     return computeLayout(filterTree(roots))
-  }, [roots, collapsed])
+  }, [roots, collapsed, pathOnlyIds])
   const allNodes = useMemo(() => {
     function flatFiltered(nodes: TreeNode[]): TreeNode[] {
-      return nodes.flatMap(n => [n, ...(collapsed.has(n.id) ? [] : flatFiltered(n.children))])
+      return nodes.flatMap(n => {
+        if (pathOnlyIds && !pathOnlyIds.has(n.id)) return []
+        return [n, ...(collapsed.has(n.id) ? [] : flatFiltered(n.children))]
+      })
     }
     return flatFiltered(roots)
-  }, [roots, collapsed])
+  }, [roots, collapsed, pathOnlyIds])
 
   useEffect(() => {
     if (focusId == null) return
@@ -1024,6 +1030,7 @@ export default function Openings() {
   }
 
   function handleSelectNode(node: TreeNode) {
+    setFocusNodeId(null)
     setSelectedNodeId(node.id)
     setSelectedFen(node.fen)
   }
@@ -1041,6 +1048,7 @@ export default function Openings() {
   }, [])
 
   function toggleCollapse(id: number) {
+    setFocusNodeId(null)
     setCollapsed(prev => {
       const next = new Set(prev)
       if (next.has(id)) {
@@ -1852,6 +1860,9 @@ export default function Openings() {
   // ── OPENING SCREEN (árbol) ────────────────────────────────────────────────────
   if (screen === 'opening' && activeOpening) {
     const selectedNode = activeOpening.nodes.find(n => n.id === selectedNodeId)
+    const focusPathIds = focusNodeId != null
+      ? new Set(getLineToNode(activeOpening.nodes, focusNodeId).map(n => n.id))
+      : null
 
     return (
       <div className={`min-h-screen ${t.bg} flex flex-col`}>
@@ -1932,6 +1943,7 @@ export default function Openings() {
                 onExpandAll={() => setCollapsed(new Set())}
                 annotations={annotations}
                 focusId={focusNodeId}
+                pathOnlyIds={focusPathIds}
               />
             </div>
 
@@ -2482,11 +2494,16 @@ export default function Openings() {
             const tree = await loadOpening(match.openingId)
             if (tree) {
               const ancestors = getLineToNode(tree.nodes, match.nodeId).slice(0, -1)
-              setCollapsed(prev => {
-                const next = new Set(prev)
-                ancestors.forEach(n => next.delete(n.id))
-                return next
-              })
+              const ancestorIds = new Set(ancestors.map(n => n.id))
+              const branchIds: number[] = []
+              function collectBranches(nodes: TreeNode[]) {
+                for (const n of nodes) {
+                  if (n.children.length > 0) branchIds.push(n.id)
+                  collectBranches(n.children)
+                }
+              }
+              collectBranches(buildTree(tree.nodes))
+              setCollapsed(new Set(branchIds.filter(id => !ancestorIds.has(id))))
             }
             setSelectedNodeId(match.nodeId)
             setSelectedFen(match.fen)
