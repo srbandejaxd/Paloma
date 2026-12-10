@@ -452,8 +452,10 @@ export default function Puzzles() {
               Elige una categoría, subcategoría y bloque. Resuelve a tu ritmo, revisa la solución
               jugada a jugada o ábrela en Lichess para analizarla con motor.
             </p>
-            <p className={`mt-5 font-mono text-[11px] tabular-nums ${t.text3}`}>
-              {blocks.length} {blocks.length === 1 ? 'bloque' : 'bloques'} · {allPuzzles.length} {allPuzzles.length === 1 ? 'puzzle' : 'puzzles'}
+            <p className={`mt-5 font-mono text-sm font-semibold tabular-nums ${t.text2}`}>
+              <strong className={`font-bold ${t.accentText}`}>{blocks.length.toLocaleString('es-ES')}</strong> {blocks.length === 1 ? 'bloque' : 'bloques'}
+              {' · '}
+              <strong className={`font-bold ${t.accentText}`}>{allPuzzles.length.toLocaleString('es-ES')}</strong> {allPuzzles.length === 1 ? 'puzzle' : 'puzzles'}
             </p>
           </section>
 
