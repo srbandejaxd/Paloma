@@ -966,7 +966,7 @@ export default function Endings() {
         {visible.map((ch, ci) => {
           const { number, name } = splitChapterTitle(ch.title)
           const isOpen = searching || openSet.has(ch.title)
-          const { won, total, attempts: chapterAttempts } = chapterStats(ch)
+          const { won, total } = chapterStats(ch)
           const pct = total ? Math.round((won / total) * 100) : 0
           const isTest = /test/i.test(name)
           return (
@@ -984,14 +984,8 @@ export default function Endings() {
                     <span className={`text-base md:text-lg font-semibold ${t.text}`}>{name}</span>
                     {isTest && <span className="font-mono text-[10px] px-1.5 py-0.5 rounded" style={{ backgroundColor: accentWash, color: accentColor }}>Test</span>}
                   </span>
-                  <span className={`mt-1 block text-[13px] leading-snug font-medium ${t.text2}`}>
+                  <span className={`mt-1 block text-[13px] leading-snug font-semibold ${t.text2}`}>
                     {ch.endings.length} posiciones
-                    {chapterAttempts > 0 && (
-                      <> · <strong className={`font-bold ${t.text}`}>{chapterAttempts} {chapterAttempts === 1 ? 'intento' : 'intentos'}</strong></>
-                    )}
-                    {won > 0 && (
-                      <> · <strong className="font-bold text-green-500">{won} {won === 1 ? 'superada' : 'superadas'}</strong></>
-                    )}
                   </span>
                 </span>
                 <span className="flex items-center gap-4">
@@ -1223,7 +1217,7 @@ export default function Endings() {
                 style={{ borderColor: t.borderRaw }}
               >
                 <p className={`font-mono text-2xl md:text-3xl tabular-nums ${t.text}`}>{stat.value}</p>
-                <p className={`text-xs ${t.text3} mt-1`}>{stat.label}</p>
+                <p className={`mt-1 text-[13px] font-semibold ${t.text2}`}>{stat.label}</p>
               </div>
             ))}
           </div>
@@ -1300,8 +1294,10 @@ export default function Endings() {
                     >
                       <span className="min-w-0">
                         <span className={`block text-sm font-medium ${t.text} truncate`}>{e.title}</span>
-                        <span className={`block text-xs ${t.text3} mt-0.5`}>
-                          {atts.length} {atts.length === 1 ? 'intento' : 'intentos'} · {correct} {correct === 1 ? 'victoria' : 'victorias'}
+                        <span className={`mt-1 block text-[13px] leading-snug font-medium ${t.text2}`}>
+                          <strong className={`font-bold ${t.text}`}>{atts.length} {atts.length === 1 ? 'intento' : 'intentos'}</strong>
+                          {' · '}
+                          <strong className="font-bold text-green-500">{correct} {correct === 1 ? 'victoria' : 'victorias'}</strong>
                         </span>
                       </span>
                       <span className="hidden sm:flex flex-col items-end gap-1.5 w-20">
