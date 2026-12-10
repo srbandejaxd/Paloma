@@ -193,7 +193,7 @@ function formatDate(iso: string): string {
 	    { x: 320, y: 58, label: 'R3' },
 	    { x: 480, y: 54, label: 'R4' },
 	  ]
-	  const amber = 'M80 48 C112 62 144 108 176 136 L176 64 C216 78 272 112 320 132 L320 58 C368 74 424 106 480 124 L480 54 C512 64 544 86 576 100'
+	  const amber = 'M80 48 C94 104 123 135 176 150 L176 64 C198 107 241 130 320 142 L320 58 C344 91 392 109 480 118 L480 54 C494 73 523 84 576 88'
 
 	  return (
 	    <svg viewBox="0 0 640 320" className="w-full h-auto" role="img" aria-labelledby="cycle-curve-title cycle-curve-desc">
@@ -659,36 +659,7 @@ function formatDate(iso: string): string {
 	            </div>
 	          </section>
 
-	          <section className="mt-14 md:mt-20">
-	            <figure className={`rounded-xl border ${t.border} ${t.bg2} p-5 md:p-8`}>
-	              <div className="flex flex-wrap items-start justify-between gap-5">
-	                <div>
-	                  <p className={`font-mono text-[10px] ${t.text3}`}>Fig. 1</p>
-	                  <h2 className={`mt-2 font-display text-2xl md:text-3xl leading-tight ${t.text}`}>
-	                    La curva del olvido, interrumpida.
-	                  </h2>
-	                </div>
-	                <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] ${t.text3}`}>
-	                  <span className="inline-flex items-center gap-2">
-	                    <span className="h-px w-6" style={{ backgroundColor: accentColor }} />
-	                    Con Ciclos
-	                  </span>
-	                  <span className="inline-flex items-center gap-2">
-	                    <span className="h-px w-6 border-t border-dashed" style={{ borderColor: t.muted }} />
-	                    Sin repaso
-	                  </span>
-	                </div>
-	              </div>
-	              <div className="mt-6">
-	                <CycleCurve accent={accentColor} muted={t.muted} rule={t.rule} />
-	              </div>
-	              <figcaption className={`mt-4 max-w-3xl text-xs leading-relaxed ${t.text3}`}>
-	                Representación esquemática. Cada repaso reinicia la curva y los descansos entre
-	                repasos crecen: 1, 3, 5 y 7 días.
-	              </figcaption>
-	            </figure>
-	          </section>
-	
+
 	          {/* ── FUNDAMENTO TEÓRICO ─────────────────────────────────── */}
 	          <section id="fundamento" className={`mt-16 border-t ${t.border} pt-14 md:pt-20 scroll-mt-28`}>
 	            <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-20 items-start">
@@ -700,10 +671,11 @@ function formatDate(iso: string): string {
 	                <p className={`mt-4 font-mono text-[10px] ${t.text3}`}>Hermann Ebbinghaus · 1885</p>
 	                <p className={`mt-7 text-base leading-relaxed ${t.text2}`}>
 	                  El psicólogo alemán Hermann Ebbinghaus descubrió que la memoria decae de forma
-	                  exponencial con el tiempo. Sin repaso, olvidamos cerca del 70 % de lo aprendido
-	                  en 24 horas. Su hallazgo clave: cada vez que repasamos un material <em>justo
-	                  antes de olvidarlo</em>, el recuerdo se consolida más profundamente y tarda más
-	                  en decaer la próxima vez.
+	                  exponencial con el tiempo. A esa caída la llamó <strong className={t.text}>la curva del olvido</strong>:
+	                  la retención se pierde muy rápido al principio y cada vez más despacio después.
+	                  Sin repaso, olvidamos cerca del 70 % de lo aprendido en 24 horas. Su hallazgo
+	                  clave: cada vez que repasamos un material <em>justo antes de olvidarlo</em>, el
+	                  recuerdo se consolida más profundamente y tarda más en decaer la próxima vez.
 	                </p>
 	                <h3 className={`mt-8 font-display text-xl ${t.text}`}>Repetición espaciada</h3>
 	                <p className={`mt-2 text-base leading-relaxed ${t.text2}`}>
@@ -781,6 +753,36 @@ function formatDate(iso: string): string {
 	                </p>
 	              </div>
 	            </div>
+	          </section>
+
+	          <section className="mt-16 md:mt-20">
+	            <figure className={`rounded-xl border ${t.border} ${t.bg2} p-5 md:p-8`}>
+	              <div className="flex flex-wrap items-start justify-between gap-5">
+	                <div>
+	                  <p className={`font-mono text-[10px] ${t.text3}`}>Fig. 1</p>
+	                  <h2 className={`mt-2 font-display text-2xl md:text-3xl leading-tight ${t.text}`}>
+	                    La curva del olvido, interrumpida.
+	                  </h2>
+	                </div>
+	                <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] ${t.text3}`}>
+	                  <span className="inline-flex items-center gap-2">
+	                    <span className="h-px w-6" style={{ backgroundColor: accentColor }} />
+	                    Con Ciclos
+	                  </span>
+	                  <span className="inline-flex items-center gap-2">
+	                    <span className="h-px w-6 border-t border-dashed" style={{ borderColor: t.muted }} />
+	                    Sin repaso
+	                  </span>
+	                </div>
+	              </div>
+	              <div className="mt-6">
+	                <CycleCurve accent={accentColor} muted={t.muted} rule={t.rule} />
+	              </div>
+	              <figcaption className={`mt-4 max-w-3xl text-xs leading-relaxed ${t.text3}`}>
+	                Representación esquemática. Cada repaso reinicia la curva y la hace más plana:
+	                con descansos crecientes de 1, 3, 5 y 7 días, la retención cae cada vez más despacio.
+	              </figcaption>
+	            </figure>
 	          </section>
 
 	          <section id="como-funciona" className={`mt-16 border-t ${t.border} pt-14 md:pt-20`}>
