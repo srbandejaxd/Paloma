@@ -1,4 +1,20 @@
-import { useState, useEffect, type ReactNode } from 'react'
+import { useState, useEffect, useRef, type ReactNode } from 'react'
+
+const moveSound = new Audio('/sounds/move.mp3')
+const captureSound = new Audio('/sounds/capture.mp3')
+const victorySound = new Audio('/sounds/correct.mp3')
+const defeatSound = new Audio('/sounds/error.mp3')
+moveSound.preload = 'auto'
+captureSound.preload = 'auto'
+victorySound.preload = 'auto'
+defeatSound.preload = 'auto'
+
+function playSound(sound: HTMLAudioElement) {
+  try {
+    sound.currentTime = 0
+    void sound.play().catch(() => {})
+  } catch {}
+}
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
@@ -223,6 +239,12 @@ function IconPlay({ className = '' }: IconProps) {
 function IconBranch({ className = '' }: IconProps) {
   return (<svg width="14" height="14" viewBox="0 0 24 24" {...iconBase} className={className}><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 7.5v9"/><path d="M18 7.5c0 5-6 3.5-9 6"/></svg>)
 }
+function IconCheckBig() {
+  return (<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>)
+}
+function IconXBig() {
+  return (<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>)
+}
 function IconClock({ className = '' }: IconProps) {
   return (<svg width="15" height="15" viewBox="0 0 24 24" {...iconBase} className={className}><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>)
 }
@@ -399,6 +421,9 @@ export default function Endings() {
   const [timer, setTimer] = useState(0)
   const [timerRunning, setTimerRunning] = useState(false)
   const [playStarted, setPlayStarted] = useState(false)
+  const [playOutcome, setPlayOutcome] = useState<'victoria' | 'derrota' | null>(null)
+  const outcomeRef = useRef<'victoria' | 'derrota' | null>(null)
+  const [pendingPromotion, setPendingPromotion] = useState<{ from: string; to: string; color: 'white' | 'black' } | null>(null)
   const [attempts, setAttempts] = useState<{ title: string; result: string; time: number; date: string }[]>(() => {
     try { return JSON.parse(localStorage.getItem('endings_history') || '[]') } catch { return [] }
   })
@@ -455,6 +480,9 @@ export default function Endings() {
     if (timerRunning) recordResult('derrota')
     setStudying(false)
     setReadingOnly(false)
+    setPlayOutcome(null)
+    outcomeRef.current = null
+    setPendingPromotion(null)
     setMode('estudiar')
     setPlayStarted(false)
     setTimer(0)
@@ -506,6 +534,9 @@ export default function Endings() {
   }
 
   function initPlay(sf: string) {
+    outcomeRef.current = null
+    setPlayOutcome(null)
+    setPendingPromotion(null)
     const g = new Chess(sf)
     const uc: 'white' | 'black' = g.turn() === 'w' ? 'white' : 'black'
     setUserColor(uc)
@@ -520,41 +551,75 @@ export default function Endings() {
         getBestMove(g.fen()).then((bm) => {
           if (bm) {
             const gg = new Chess(g.fen())
-            try { gg.move(bm) } catch {}
+            let engineMove: ReturnType<typeof gg.move> | null = null
+            try { engineMove = gg.move(bm) } catch {}
+            if (engineMove) playSound(engineMove.captured ? captureSound : moveSound)
             setPlayGame(gg); setPlayFen(gg.fen())
-            if (gg.isGameOver()) setTimerRunning(false)
+            if (gg.isCheckmate()) finishPlay('derrota')
+            else if (gg.isGameOver()) setTimerRunning(false)
           }
         })
       }, 400)
     }
   }
 
-  function handlePlayDrop(sourceSquare: string, targetSquare: string): boolean {
-    if (!playGame) return false
-    const g = new Chess(playGame.fen())
-    const turnColor: 'white' | 'black' = g.turn() === 'w' ? 'white' : 'black'
-    if (turnColor !== userColor) return false
-    let move
-    try { move = g.move({ from: sourceSquare, to: targetSquare, promotion: 'q' }) } catch { move = null }
-    if (!move) return false
-    setPlayGame(g)
-    setPlayFen(g.fen())
-    if (g.isGameOver()) { setTimerRunning(false); return true }
+  function scheduleEngineReply(afterUserGame: Chess) {
     const mc: 'white' | 'black' = userColor === 'white' ? 'black' : 'white'
     setTimeout(() => {
-      const gg = new Chess(g.fen())
+      const gg = new Chess(afterUserGame.fen())
       if (gg.turn() === (mc === 'white' ? 'w' : 'b')) {
         getBestMove(gg.fen()).then((bm) => {
           if (bm) {
             const ggg = new Chess(gg.fen())
-            try { ggg.move(bm) } catch {}
+            let engineMove: ReturnType<typeof ggg.move> | null = null
+            try { engineMove = ggg.move(bm) } catch {}
+            if (engineMove) playSound(engineMove.captured ? captureSound : moveSound)
             setPlayGame(ggg); setPlayFen(ggg.fen())
-            if (ggg.isGameOver()) setTimerRunning(false)
+            if (ggg.isCheckmate()) finishPlay('derrota')
+            else if (ggg.isGameOver()) setTimerRunning(false)
           }
         })
       }
     }, 400)
+  }
+
+  function applyPlayMove(g: Chess, move: ReturnType<typeof g.move>): boolean {
+    if (!move) return false
+    playSound(move.captured ? captureSound : moveSound)
+    setPlayGame(g)
+    setPlayFen(g.fen())
+    if (g.isCheckmate()) { finishPlay('victoria'); return true }
+    if (g.isGameOver()) { setTimerRunning(false); return true }
+    scheduleEngineReply(g)
     return true
+  }
+
+  function handlePlayDrop(sourceSquare: string, targetSquare: string, piece?: string): boolean {
+    if (!playGame) return false
+    const g = new Chess(playGame.fen())
+    const turnColor: 'white' | 'black' = g.turn() === 'w' ? 'white' : 'black'
+    if (turnColor !== userColor) return false
+    const movingPiece = g.get(sourceSquare as never)
+    const isPromotion = movingPiece?.type === 'p' && (targetSquare[1] === '8' || targetSquare[1] === '1')
+    const promotionPiece = piece ? piece[1].toLowerCase() : 'q'
+    if (isPromotion && !['q', 'r', 'n', 'b'].includes(promotionPiece)) {
+      setPendingPromotion({ from: sourceSquare, to: targetSquare, color: turnColor })
+      return false
+    }
+    let move
+    try { move = g.move({ from: sourceSquare, to: targetSquare, promotion: promotionPiece }) } catch { move = null }
+    if (!move) return false
+    return applyPlayMove(g, move)
+  }
+
+  function applyPromotionChoice(choice: string) {
+    if (!pendingPromotion || !playGame) return
+    const g = new Chess(playGame.fen())
+    let move
+    try { move = g.move({ from: pendingPromotion.from, to: pendingPromotion.to, promotion: choice }) } catch { move = null }
+    setPendingPromotion(null)
+    if (!move) return
+    applyPlayMove(g, move)
   }
 
   function recordResult(result: 'victoria' | 'derrota' | 'reintentar') {
@@ -568,6 +633,14 @@ export default function Endings() {
     if (result === 'reintentar' && selectedEnding) {
       initPlay(startFen)
     }
+  }
+
+  function finishPlay(result: 'victoria' | 'derrota') {
+    if (outcomeRef.current) return
+    outcomeRef.current = result
+    setPlayOutcome(result)
+    playSound(result === 'victoria' ? victorySound : defeatSound)
+    recordResult(result)
   }
 
   function toggleChapter(title: string, practice = false) {
@@ -996,6 +1069,14 @@ export default function Endings() {
     if (next >= 0 && next < flat.length) loadEnding(flat[next], false)
   }
 
+  function goToPracticeEnding(delta: number) {
+    if (!practiceSelected) return
+    const flat = practiceChapters.flatMap(c => c.endings)
+    const idx = flat.findIndex(e => e.title === practiceSelected.title && e.pgn === practiceSelected.pgn)
+    const next = idx + delta
+    if (next >= 0 && next < flat.length) loadEnding(flat[next], true)
+  }
+
   function stepViewer(dir: 1 | -1) {
     if (selectedNodeId == null) {
       if (dir === 1 && roots.length > 0) {
@@ -1256,6 +1337,8 @@ export default function Endings() {
   const theoryChapter = selectedEnding ? chapters.find(c => c.endings.some(e => e.pgn === selectedEnding.pgn)) ?? null : null
   const practiceChapter = practiceSelected ? practiceChapters.find(c => c.endings.some(e => e.pgn === practiceSelected.pgn)) ?? null : null
   const theoryIdx = selectedEnding ? flatTheory.findIndex(e => e.pgn === selectedEnding.pgn) : -1
+  const flatPractice = practiceChapters.flatMap(c => c.endings)
+  const practiceIdx = practiceSelected ? flatPractice.findIndex(e => e.pgn === practiceSelected.pgn) : -1
   const listChapters = tab === 'teoria' ? chapters : practiceChapters
   const listOpen = tab === 'teoria' ? openChapters : practiceOpen
   const filteredCount = filterChapters(listChapters).reduce((n, c) => n + c.endings.length, 0)
@@ -1267,6 +1350,58 @@ export default function Endings() {
   const practiceSee = practiceSelected?.pgn.match(/See Ending (\d+)/)?.[1] ?? ''
   const practiceComment = practiceSelected ? introOf(practiceSelected.pgn) : ''
   const iconBtn = `flex items-center justify-center w-9 h-9 rounded-lg border ${t.border} ${t.bg2} ${t.text2} ${t.hoverText} ${t.hoverBg} disabled:opacity-30 disabled:pointer-events-none transition-colors ${focusRing}`
+  const playOverlay = playOutcome ? (
+    <div
+      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+      style={{ backgroundColor: playOutcome === 'victoria' ? 'rgba(39,174,96,0.18)' : 'rgba(231,76,60,0.18)' }}
+      aria-live="polite"
+    >
+      <span
+        className="flex h-20 w-20 animate-pulse items-center justify-center rounded-full text-white shadow-xl"
+        style={{ backgroundColor: playOutcome === 'victoria' ? '#27ae60' : '#E74C3C' }}
+      >
+        {playOutcome === 'victoria' ? <IconCheckBig /> : <IconXBig />}
+      </span>
+    </div>
+  ) : null
+  const promotionOverlay = pendingPromotion ? (
+    <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60" role="dialog" aria-label="Coronar el peón">
+      <div className={`rounded-xl border ${t.border} ${t.bg2} p-4 shadow-xl`}>
+        <p className={`mb-3 text-center font-mono text-[10px] ${t.text3}`}>Coronar como</p>
+        <div className="flex items-center gap-2">
+          {[
+            { char: 'Q', label: 'Dama' },
+            { char: 'R', label: 'Torre' },
+            { char: 'N', label: 'Caballo' },
+            { char: 'B', label: 'Alfil' },
+          ].map(option => (
+            <button
+              key={option.char}
+              type="button"
+              onClick={() => applyPromotionChoice(option.char.toLowerCase())}
+              aria-label={`Coronar como ${option.label.toLowerCase()}`}
+              className={`flex h-16 w-16 flex-col items-center justify-center rounded-lg border transition-colors ${t.border} ${t.bg3} ${t.hoverBg} ${focusRing}`}
+            >
+              <img
+                src={`/pieces/${pendingPromotion.color === 'white' ? 'w' : 'b'}${option.char}.svg`}
+                alt={option.label}
+                className="pointer-events-none h-10 w-10"
+                draggable={false}
+              />
+              <span className={`mt-0.5 text-[10px] ${t.text2}`}>{option.label}</span>
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPendingPromotion(null)}
+          className={`mt-3 w-full text-center text-xs ${t.text3} ${t.hoverText} transition-colors ${focusRing}`}
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+  ) : null
   const resultWin = `inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs font-semibold border border-green-500/40 text-green-500 transition-colors hover:bg-green-500/10 ${focusRing}`
   const resultLoss = `inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs font-semibold border border-red-500/40 text-red-500 transition-colors hover:bg-red-500/10 ${focusRing}`
 
@@ -1422,14 +1557,17 @@ export default function Endings() {
                 <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start">
                   <figure className="w-full max-w-[460px]">
                     <div className={`rounded-xl border ${t.border} ${t.bg2} p-2.5 md:p-3`}>
-                      <div className="overflow-hidden rounded-[3px]">
+                      <div className="relative overflow-hidden rounded-[3px]">
                         <Chessboard
                           position={playStarted ? (playFen || startFen) : startFen}
                           boardOrientation={userColor}
                           onPieceDrop={playStarted ? handlePlayDrop : undefined}
+                          onPromotionCheck={() => false}
                           {...boardProps}
                           arePiecesDraggable={playStarted}
                         />
+                        {playOverlay}
+                        {promotionOverlay}
                       </div>
                     </div>
                     <figcaption className="mt-3 flex items-center justify-between gap-3">
@@ -1453,8 +1591,8 @@ export default function Endings() {
                           <span className={`text-xs ${t.text3}`}>tiempo</span>
                         </div>
                         <div className="mt-7 flex flex-wrap gap-2.5">
-                          <button onClick={() => recordResult('victoria')} className={resultWin}>Victoria</button>
-                          <button onClick={() => recordResult('derrota')} className={resultLoss}>Derrota</button>
+                          <button onClick={() => finishPlay('victoria')} className={resultWin}>Victoria</button>
+                          <button onClick={() => finishPlay('derrota')} className={resultLoss}>Derrota</button>
                         </div>
                         <button onClick={startTheoryStudy} className={`mt-5 text-xs ${t.text3} ${t.hoverText} transition-colors ${focusRing}`}>
                           Ver la explicación
@@ -1489,26 +1627,35 @@ export default function Endings() {
               title={practiceSelected.title}
               onBack={closePractice}
             >
-              <a
-                href={`https://lichess.org/analysis/${practiceStartFen.replace(/ /g, '_')}`}
-                target="_blank"
-                rel="noreferrer"
-                className={`${ghostBtn} self-start`}
-              >
-                Lichess <IconExternal />
-              </a>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1">
+                  <button onClick={() => goToPracticeEnding(-1)} disabled={practiceIdx <= 0} className={iconBtn} aria-label="Posición anterior" title="Posición anterior"><IconChevronLeft /></button>
+                  <button onClick={() => goToPracticeEnding(1)} disabled={practiceIdx < 0 || practiceIdx >= flatPractice.length - 1} className={iconBtn} aria-label="Posición siguiente" title="Posición siguiente"><IconChevronRight /></button>
+                </div>
+                <a
+                  href={`https://lichess.org/analysis/${practiceStartFen.replace(/ /g, '_')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${ghostBtn} self-start`}
+                >
+                  Lichess <IconExternal />
+                </a>
+              </div>
             </ReaderHeader>
             <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start">
               <figure className="w-full max-w-[460px]">
                 <div className={`rounded-xl border ${t.border} ${t.bg2} p-2.5 md:p-3`}>
-                  <div className="overflow-hidden rounded-[3px]">
+                  <div className="relative overflow-hidden rounded-[3px]">
                     <Chessboard
                       position={playStarted ? (playFen || practiceStartFen) : practiceStartFen}
                       boardOrientation={playStarted ? userColor : 'white'}
                       onPieceDrop={playStarted ? handlePlayDrop : undefined}
+                      onPromotionCheck={() => false}
                       {...boardProps}
                       arePiecesDraggable={playStarted}
                     />
+                    {playOverlay}
+                    {promotionOverlay}
                   </div>
                 </div>
                 <figcaption className="mt-3 flex items-center justify-between gap-3">
@@ -1523,8 +1670,8 @@ export default function Endings() {
                     <>
                       <span className={`font-mono text-2xl tabular-nums ${t.text}`}>{formatClock(timer)}</span>
                       <div className="flex gap-2">
-                        <button onClick={() => recordResult('victoria')} className={resultWin}>Victoria</button>
-                        <button onClick={() => recordResult('derrota')} className={resultLoss}>Derrota</button>
+                        <button onClick={() => finishPlay('victoria')} className={resultWin}>Victoria</button>
+                        <button onClick={() => finishPlay('derrota')} className={resultLoss}>Derrota</button>
                       </div>
                     </>
                   ) : (
