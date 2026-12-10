@@ -193,7 +193,7 @@ function formatDate(iso: string): string {
 	    { x: 320, y: 58, label: 'R3' },
 	    { x: 480, y: 54, label: 'R4' },
 	  ]
-	  const amber = 'M80 48 C94 104 123 135 176 150 L176 64 C198 107 241 130 320 142 L320 58 C344 91 392 109 480 118 L480 54 C494 73 523 84 576 88'
+	  const amber = 'M80 48 C96 116 128 150 176 168 L176 64 C200 102 244 122 320 132 L320 58 C346 84 394 100 480 104 L480 54 C496 66 526 72 576 74'
 
 	  return (
 	    <svg viewBox="0 0 640 320" className="w-full h-auto" role="img" aria-labelledby="cycle-curve-title cycle-curve-desc">
