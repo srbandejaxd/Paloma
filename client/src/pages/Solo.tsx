@@ -431,8 +431,18 @@ export default function Solo() {
                         <div>
                           <h3 className={`font-display text-2xl md:text-3xl leading-tight ${t.text}`}>{cat.label}</h3>
                           <p className={`mt-2 max-w-2xl text-sm leading-relaxed ${t.text2}`}>{cat.description}</p>
-                          <p className={`mt-3 font-mono text-[10px] ${t.text3}`}>
-                            {!blocksLoaded ? 'Cargando…' : stats.blocks > 0 ? `${stats.blocks} ${stats.blocks === 1 ? 'bloque' : 'bloques'} · ${stats.puzzles} ${stats.puzzles === 1 ? 'puzzle' : 'puzzles'}` : 'Sin bloques'}
+                          <p className={`mt-3 font-mono text-xs font-semibold ${t.text2}`}>
+                            {!blocksLoaded
+                              ? 'Cargando…'
+                              : stats.blocks > 0
+                                ? (
+                                  <>
+                                    <strong className={`font-bold ${t.accentText}`}>{stats.blocks}</strong> {stats.blocks === 1 ? 'bloque' : 'bloques'}
+                                    {' · '}
+                                    <strong className={`font-bold ${t.accentText}`}>{stats.puzzles}</strong> {stats.puzzles === 1 ? 'puzzle' : 'puzzles'}
+                                  </>
+                                )
+                                : 'Sin bloques'}
                           </p>
                         </div>
                       </div>
@@ -522,9 +532,11 @@ export default function Solo() {
               {selectedBlock && (
                 <div className={`mt-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-t ${t.border} pt-6`}>
                   <div className="min-w-0">
-                    <p className={`font-mono text-[10px] ${t.text3}`}>Bloque seleccionado</p>
-                    <p className={`mt-2 font-display text-2xl leading-tight ${t.text}`}>{selectedBlock.name}</p>
-                    <p className={`mt-1 font-mono text-[11px] ${t.text3}`}>{selectedBlock.puzzleCount} {selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}</p>
+                    <p className={`font-mono text-[11px] font-semibold ${t.text2}`}>Bloque seleccionado</p>
+                    <p className={`mt-2 font-display text-2xl font-medium leading-tight ${t.text}`}>{selectedBlock.name}</p>
+                    <p className={`mt-1.5 font-mono text-sm font-semibold ${t.text2}`}>
+                      <strong className={`font-bold ${t.accentText}`}>{selectedBlock.puzzleCount}</strong> {selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}
+                    </p>
                   </div>
                   <button
                     onClick={() => startSolo(selectedBlock)}
