@@ -425,8 +425,14 @@ export default function Leaderboard() {
                       placeholder="Elige una categoría…"
                       ariaLabel="Categoría"
                     />
-                    <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
-                      {selectedCategory ? `${blocksForCategory.length} ${blocksForCategory.length === 1 ? 'bloque' : 'bloques'}` : 'Todas las categorías disponibles'}
+                    <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
+                      {selectedCategory
+                        ? (
+                          <>
+                            <strong className={`font-bold ${t.accentText}`}>{blocksForCategory.length.toLocaleString('es-ES')}</strong> {blocksForCategory.length === 1 ? 'bloque' : 'bloques'}
+                          </>
+                        )
+                        : 'Todas las categorías disponibles'}
                     </p>
                   </div>
                   <div>
@@ -441,8 +447,18 @@ export default function Leaderboard() {
                       placeholder={!selectedCategory ? 'Elige una categoría…' : !hasSubcategories ? 'Sin subcategorías' : 'Elige una subcategoría…'}
                       ariaLabel="Subcategoría"
                     />
-                    <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
-                      {!selectedCategory ? 'Primero elige una categoría' : !hasSubcategories ? 'Esta categoría no usa subcategorías' : selectedSubcategory ? `${blocksToShow.length} ${blocksToShow.length === 1 ? 'bloque' : 'bloques'}` : 'Elige para filtrar bloques'}
+                    <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
+                      {!selectedCategory
+                        ? 'Primero elige una categoría'
+                        : !hasSubcategories
+                          ? 'Esta categoría no usa subcategorías'
+                          : selectedSubcategory
+                            ? (
+                              <>
+                                <strong className={`font-bold ${t.accentText}`}>{blocksToShow.length.toLocaleString('es-ES')}</strong> {blocksToShow.length === 1 ? 'bloque' : 'bloques'}
+                              </>
+                            )
+                            : 'Elige para filtrar bloques'}
                     </p>
                   </div>
                   <div>
@@ -457,8 +473,20 @@ export default function Leaderboard() {
                       placeholder={!selectedCategory ? 'Elige una categoría…' : hasSubcategories && !selectedSubcategory ? 'Elige una subcategoría…' : blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque…'}
                       ariaLabel="Bloque"
                     />
-                    <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
-                      {selectedBlock ? `${selectedBlock.puzzleCount} ${selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}` : !selectedCategory ? 'Primero elige una categoría' : hasSubcategories && !selectedSubcategory ? 'Primero elige una subcategoría' : blocksToShow.length === 0 ? 'Sin bloques en esta selección' : 'Elige un bloque para ver el ranking'}
+                    <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
+                      {selectedBlock
+                        ? (
+                          <>
+                            <strong className={`font-bold ${t.accentText}`}>{selectedBlock.puzzleCount.toLocaleString('es-ES')}</strong> {selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}
+                          </>
+                        )
+                        : !selectedCategory
+                          ? 'Primero elige una categoría'
+                          : hasSubcategories && !selectedSubcategory
+                            ? 'Primero elige una subcategoría'
+                            : blocksToShow.length === 0
+                              ? 'Sin bloques en esta selección'
+                              : 'Elige un bloque para ver el ranking'}
                     </p>
                   </div>
                 </div>

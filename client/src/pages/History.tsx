@@ -623,8 +623,14 @@ export default function History() {
                       placeholder="Elige una categoría…"
                       ariaLabel="Categoría"
                     />
-                    <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
-                      {selectedCategory ? `${blocksForCategory.length} ${blocksForCategory.length === 1 ? 'bloque' : 'bloques'}` : 'Todas las categorías disponibles'}
+                    <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
+                      {selectedCategory
+                        ? (
+                          <>
+                            <strong className={`font-bold ${t.accentText}`}>{blocksForCategory.length.toLocaleString('es-ES')}</strong> {blocksForCategory.length === 1 ? 'bloque' : 'bloques'}
+                          </>
+                        )
+                        : 'Todas las categorías disponibles'}
                     </p>
                   </div>
                   <div>
@@ -639,8 +645,18 @@ export default function History() {
                       placeholder={!selectedCategory ? 'Elige una categoría…' : subcategoriesForCategory.length === 0 ? 'Sin subcategorías' : 'Elige una subcategoría…'}
                       ariaLabel="Subcategoría"
                     />
-                    <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
-                      {!selectedCategory ? 'Primero elige una categoría' : subcategoriesForCategory.length === 0 ? 'Esta categoría no usa subcategorías' : selectedSubcategory ? `${blocksToShow.length} ${blocksToShow.length === 1 ? 'bloque' : 'bloques'}` : 'Elige para filtrar bloques'}
+                    <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
+                      {!selectedCategory
+                        ? 'Primero elige una categoría'
+                        : subcategoriesForCategory.length === 0
+                          ? 'Esta categoría no usa subcategorías'
+                          : selectedSubcategory
+                            ? (
+                              <>
+                                <strong className={`font-bold ${t.accentText}`}>{blocksToShow.length.toLocaleString('es-ES')}</strong> {blocksToShow.length === 1 ? 'bloque' : 'bloques'}
+                              </>
+                            )
+                            : 'Elige para filtrar bloques'}
                     </p>
                   </div>
                   <div>
@@ -655,8 +671,20 @@ export default function History() {
                       placeholder={!selectedCategory ? 'Elige una categoría…' : hasSubcategories && !selectedSubcategory ? 'Elige una subcategoría…' : blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque…'}
                       ariaLabel="Bloque"
                     />
-                    <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
-                      {selectedBlock ? `${selectedBlock.puzzleCount} ${selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}` : !selectedCategory ? 'Primero elige una categoría' : hasSubcategories && !selectedSubcategory ? 'Primero elige una subcategoría' : blocksToShow.length === 0 ? 'Sin bloques en esta selección' : 'Elige un bloque para ver intentos'}
+                    <p className={`mt-2 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
+                      {selectedBlock
+                        ? (
+                          <>
+                            <strong className={`font-bold ${t.accentText}`}>{selectedBlock.puzzleCount.toLocaleString('es-ES')}</strong> {selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}
+                          </>
+                        )
+                        : !selectedCategory
+                          ? 'Primero elige una categoría'
+                          : hasSubcategories && !selectedSubcategory
+                            ? 'Primero elige una subcategoría'
+                            : blocksToShow.length === 0
+                              ? 'Sin bloques en esta selección'
+                              : 'Elige un bloque para ver intentos'}
                     </p>
                   </div>
                 </div>
@@ -678,8 +706,11 @@ export default function History() {
                 <section className="mt-10">
                   <div className={`flex items-baseline justify-between gap-4 border-b ${t.border} pb-3`}>
                     <h2 className={`font-display text-2xl md:text-3xl ${t.text}`}>Resumen de bloques</h2>
-                    <span className={`font-mono text-[10px] tabular-nums ${t.text3}`}>
-                      {allBlocksData.filter(b => b.attempts > 0).length} de {allBlocksData.length} completados
+                    <span className={`font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
+                      <strong className={`font-bold ${t.accentText}`}>{allBlocksData.filter(b => b.attempts > 0).length}</strong>
+                      {' de '}
+                      <strong className={`font-bold ${t.text}`}>{allBlocksData.length}</strong>
+                      {' completados'}
                     </span>
                   </div>
                   <div className={`overflow-hidden rounded-b-xl border border-t-0 ${t.border} ${t.bg2}`}>
@@ -699,13 +730,13 @@ export default function History() {
                           </span>
                           <span className={`min-w-0 flex-1 truncate text-sm font-medium ${done ? t.text : t.text3}`}>{block.name}</span>
                           {done ? (
-                            <span className={`flex shrink-0 items-center gap-5 font-mono text-[11px] tabular-nums ${t.text3}`}>
-                              <span className="hidden sm:inline">{cnt} {cnt === 1 ? 'intento' : 'intentos'}</span>
-                              <span style={{ color: accentColor }}>{bestAccuracy.toFixed(0)}%</span>
+                            <span className={`flex shrink-0 items-center gap-4 font-mono text-xs font-semibold tabular-nums ${t.text2}`}>
+                              <span className="hidden sm:inline opacity-90"><strong className={`font-bold ${t.text}`}>{cnt}</strong> {cnt === 1 ? 'intento' : 'intentos'}</span>
+                              <span className={`text-sm font-bold ${t.accentText}`}>{bestAccuracy.toFixed(0)}%</span>
                               <span className={t.text3}><ChevronRightIcon /></span>
                             </span>
                           ) : (
-                            <span className={`shrink-0 font-mono text-[10px] ${t.text3}`}>Sin intentos</span>
+                            <span className={`shrink-0 font-mono text-[11px] font-semibold ${t.text2}`}>Sin intentos</span>
                           )}
                         </button>
                       )
