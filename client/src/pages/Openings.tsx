@@ -2260,19 +2260,19 @@ export default function Openings() {
                             <button onClick={() => toggleFolder(folderName)} className={`flex min-w-0 flex-1 items-center gap-3 text-left ${t.ring}`}>
                               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${accentColor}14`, color: accentColor }}><FolderIcon open={isOpen} size={19} /></span>
                               <span className={`min-w-0 flex-1 truncate font-display text-xl leading-tight ${t.text}`}>{folderName}</span>
-                              <span className={`shrink-0 font-mono text-[10px] tabular-nums ${t.text3}`}>{items.length} {items.length === 1 ? 'apertura' : 'aperturas'}</span>
+                              <span className="shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums" style={{ backgroundColor: `${accentColor}14`, color: accentColor }}>{items.length} {items.length === 1 ? 'apertura' : 'aperturas'}</span>
                               <span className={`shrink-0 transition-transform ${t.text3} ${isOpen ? 'rotate-180' : ''}`}><ChevronDownIcon /></span>
                             </button>
-                            <div className="flex shrink-0 items-center gap-1.5">
+                            <div className="flex shrink-0 items-center gap-2">
                               <button
                                 onClick={() => { setRenamingFolder(folderName); setRenameFolderValue(folderName) }}
-                                className={ghostIconBtn}
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${t.border} ${t.bg3} ${t.text2} ${t.hoverText} ${t.ring}`}
                                 title="Renombrar carpeta"
                                 aria-label="Renombrar carpeta"
                               ><PencilIcon /></button>
                               <button
                                 onClick={() => deleteFolder(folderName, items)}
-                                className={dangerIconBtn}
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/5 text-red-400 transition-colors hover:bg-red-500/15 ${t.ring}`}
                                 title="Eliminar carpeta y todo su contenido"
                                 aria-label="Eliminar carpeta"
                               ><TrashIcon /></button>
@@ -2304,8 +2304,12 @@ export default function Openings() {
                   })}
                   {standalone.length > 0 && (
                     <div className={`overflow-hidden rounded-xl border ${t.border} ${t.bg2}`}>
-                      <div className={`border-b ${t.border} px-5 py-3`}>
-                        <p className={`font-mono text-[10px] ${t.text3}`}>Sin carpeta</p>
+                      <div className={`flex items-center gap-3 border-b ${t.border} px-5 py-4`}>
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accentColor }} />
+                        <p className={`flex-1 font-display text-lg leading-tight ${t.text}`}>Sin carpeta</p>
+                        <span className="shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums" style={{ backgroundColor: `${accentColor}14`, color: accentColor }}>
+                          {standalone.length} {standalone.length === 1 ? 'apertura' : 'aperturas'}
+                        </span>
                       </div>
                       <div>
                         {standalone.map((op, i) => (
