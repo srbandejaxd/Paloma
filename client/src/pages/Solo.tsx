@@ -6,6 +6,7 @@ import { Block, Puzzle } from '../types'
 import { useTimer } from '../hooks/useTimer'
 import { formatTimerDisplay, formatTimeLong } from '../lib/time'
 import PuzzleBoard from '../components/Board/PuzzleBoard'
+import UiSelect from '../components/UiSelect'
 
 type Phase = 'category' | 'select' | 'racing' | 'done'
 type IconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
@@ -478,22 +479,17 @@ export default function Solo() {
                     <label className={`block font-mono text-[10px] ${t.text3} mb-2`}>
                       Subcategoría
                     </label>
-                    <select
+                    <UiSelect
+                      dark={dark}
                       value={selectedSubcategory || ''}
-                      onChange={(e) => {
-                        setSelectedSubcategory(e.target.value || null)
+                      options={subcategoriesForCategory.map(sub => ({ value: sub, label: sub }))}
+                      onChange={(value) => {
+                        setSelectedSubcategory(value || null)
                         setSelectedBlock(null)
                       }}
-                      style={{ colorScheme: dark ? 'dark' : 'light' }}
-                      className={`w-full px-4 py-3 rounded-lg border focus:outline-none ${t.inputBg}`}
-                    >
-                      <option value="">Elige una subcategoría…</option>
-                      {subcategoriesForCategory.map(sub => (
-                        <option key={sub} value={sub}>
-                          {sub}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder="Elige una subcategoría…"
+                      ariaLabel="Subcategoría"
+                    />
                   </div>
                 )}
 
@@ -501,29 +497,22 @@ export default function Solo() {
                   <label className={`block font-mono text-[10px] ${t.text3} mb-2`}>
                     Bloque
                   </label>
-                  <select
-                    value={selectedBlock?.id || ''}
-                    onChange={(e) => {
-                      if (e.target.value) {
-                        const block = blocks.find(b => b.id === Number(e.target.value))
+                  <UiSelect
+                    dark={dark}
+                    value={selectedBlock?.id ? String(selectedBlock.id) : ''}
+                    options={blocksToShow.map(block => ({ value: String(block.id), label: block.name }))}
+                    onChange={(value) => {
+                      if (value) {
+                        const block = blocks.find(b => b.id === Number(value))
                         setSelectedBlock(block || null)
                       } else {
                         setSelectedBlock(null)
                       }
                     }}
                     disabled={blocksToShow.length === 0}
-                    style={{ colorScheme: dark ? 'dark' : 'light' }}
-                    className={`w-full px-4 py-3 rounded-lg border focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${t.inputBg}`}
-                  >
-                    <option value="">
-                      {!blocksLoaded ? 'Cargando bloques…' : hasSubcategories && !selectedSubcategory ? 'Elige una subcategoría…' : blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque…'}
-                    </option>
-                    {blocksToShow.map(block => (
-                      <option key={block.id} value={block.id}>
-                        {block.name}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder={!blocksLoaded ? 'Cargando bloques…' : hasSubcategories && !selectedSubcategory ? 'Elige una subcategoría…' : blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque…'}
+                    ariaLabel="Bloque"
+                  />
                   {hasSubcategories && !selectedSubcategory && (
                     <p className={`mt-2 text-xs ${t.text3}`}>Elige una subcategoría para ver los bloques.</p>
                   )}

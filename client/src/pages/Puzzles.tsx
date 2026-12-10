@@ -5,6 +5,7 @@ import { Chessboard } from 'react-chessboard'
 import { fetchAllPuzzles, fetchBlocks } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { Puzzle, Block } from '../types'
+import UiSelect from '../components/UiSelect'
 
 type IconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
 
@@ -462,18 +463,15 @@ export default function Puzzles() {
                 <label htmlFor="puzzle-category" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>
                   Categoría
                 </label>
-                <select
+                <UiSelect
                   id="puzzle-category"
+                  dark={dark}
                   value={selectedCategory || ''}
-                  onChange={(e) => selectCategory(e.target.value || null)}
-                  style={{ colorScheme: dark ? 'dark' : 'light' }}
-                  className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
-                >
-                  <option value="">Elige una categoría…</option>
-                  {visibleCategories.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.label}</option>
-                  ))}
-                </select>
+                  options={visibleCategories.map(cat => ({ value: cat.id, label: cat.label }))}
+                  onChange={(value) => selectCategory(value || null)}
+                  placeholder="Elige una categoría…"
+                  ariaLabel="Categoría"
+                />
                 <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                   {selectedCategory
                     ? `${selectedCategoryStats.blocks} ${selectedCategoryStats.blocks === 1 ? 'bloque' : 'bloques'} · ${selectedCategoryStats.puzzles} ${selectedCategoryStats.puzzles === 1 ? 'puzzle' : 'puzzles'}`
@@ -485,21 +483,16 @@ export default function Puzzles() {
                 <label htmlFor="puzzle-subcategory" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>
                   Subcategoría
                 </label>
-                <select
+                <UiSelect
                   id="puzzle-subcategory"
+                  dark={dark}
                   value={selectedSubcategory || ''}
-                  onChange={(e) => selectSubcategory(e.target.value)}
+                  options={subcategoriesForCategory.map(sub => ({ value: sub, label: sub }))}
+                  onChange={(value) => selectSubcategory(value)}
                   disabled={!selectedCategory || !hasSubcategories}
-                  style={{ colorScheme: dark ? 'dark' : 'light' }}
-                  className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${t.inputBg} ${t.ring}`}
-                >
-                  <option value="">
-                    {!selectedCategory ? 'Elige una categoría…' : !hasSubcategories ? 'Sin subcategorías' : 'Elige una subcategoría…'}
-                  </option>
-                  {subcategoriesForCategory.map(sub => (
-                    <option key={sub} value={sub}>{sub}</option>
-                  ))}
-                </select>
+                  placeholder={!selectedCategory ? 'Elige una categoría…' : !hasSubcategories ? 'Sin subcategorías' : 'Elige una subcategoría…'}
+                  ariaLabel="Subcategoría"
+                />
                 <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                   {!selectedCategory
                     ? 'Primero elige una categoría'
@@ -515,27 +508,22 @@ export default function Puzzles() {
                 <label htmlFor="puzzle-block" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>
                   Bloque
                 </label>
-                <select
+                <UiSelect
                   id="puzzle-block"
-                  value={selectedBlockId || ''}
-                  onChange={(e) => e.target.value && selectBlock(Number(e.target.value))}
+                  dark={dark}
+                  value={selectedBlockId ? String(selectedBlockId) : ''}
+                  options={blocksToShow.map(block => ({ value: String(block.id), label: block.name }))}
+                  onChange={(value) => { if (value) selectBlock(Number(value)) }}
                   disabled={!selectedCategory || blocksToShow.length === 0}
-                  style={{ colorScheme: dark ? 'dark' : 'light' }}
-                  className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${t.inputBg} ${t.ring}`}
-                >
-                  <option value="">
-                    {!selectedCategory
-                      ? 'Elige una categoría…'
-                      : hasSubcategories && !selectedSubcategory
-                        ? 'Elige una subcategoría…'
-                        : blocksToShow.length === 0
-                          ? 'Sin bloques'
-                          : 'Elige un bloque…'}
-                  </option>
-                  {blocksToShow.map(block => (
-                    <option key={block.id} value={block.id}>{block.name}</option>
-                  ))}
-                </select>
+                  placeholder={!selectedCategory
+                    ? 'Elige una categoría…'
+                    : hasSubcategories && !selectedSubcategory
+                      ? 'Elige una subcategoría…'
+                      : blocksToShow.length === 0
+                        ? 'Sin bloques'
+                        : 'Elige un bloque…'}
+                  ariaLabel="Bloque"
+                />
                 <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                   {selectedBlock
                     ? `${selectedBlock.puzzleCount} ${selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}`

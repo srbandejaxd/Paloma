@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { fetchBlocks, fetchAttempts, fetchVisionHistory, VisionSession } from '../lib/api'
 import { Block, AttemptRecord } from '../types'
+import UiSelect from '../components/UiSelect'
 
 type Tab = 'puzzles' | 'vision'
 type IconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
@@ -613,52 +614,47 @@ export default function History() {
                 <div className="grid gap-6 md:grid-cols-3">
                   <div>
                     <label htmlFor="history-category" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Categoría</label>
-                    <select
+                    <UiSelect
                       id="history-category"
+                      dark={dark}
                       value={selectedCategory || ''}
-                      onChange={(e) => { setSelectedCategory(e.target.value || null); setSelectedSubcategory(null); setSelectedBlockId(null); setShowAllBlocks(false); setAllBlocksData([]) }}
-                      style={{ colorScheme: dark ? 'dark' : 'light' }}
-                      className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
-                    >
-                      <option value="">Elige una categoría…</option>
-                      {categories.map(cat => <option key={cat.id} value={cat.id}>{cat.label}</option>)}
-                    </select>
+                      options={categories.map(cat => ({ value: cat.id, label: cat.label }))}
+                      onChange={(value) => { setSelectedCategory(value || null); setSelectedSubcategory(null); setSelectedBlockId(null); setShowAllBlocks(false); setAllBlocksData([]) }}
+                      placeholder="Elige una categoría…"
+                      ariaLabel="Categoría"
+                    />
                     <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                       {selectedCategory ? `${blocksForCategory.length} ${blocksForCategory.length === 1 ? 'bloque' : 'bloques'}` : 'Todas las categorías disponibles'}
                     </p>
                   </div>
                   <div>
                     <label htmlFor="history-subcategory" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Subcategoría</label>
-                    <select
+                    <UiSelect
                       id="history-subcategory"
+                      dark={dark}
                       value={selectedSubcategory || ''}
-                      onChange={(e) => { setSelectedSubcategory(e.target.value || null); setSelectedBlockId(null); setShowAllBlocks(false); setAllBlocksData([]) }}
+                      options={subcategoriesForCategory.map(sub => ({ value: sub, label: sub }))}
+                      onChange={(value) => { setSelectedSubcategory(value || null); setSelectedBlockId(null); setShowAllBlocks(false); setAllBlocksData([]) }}
                       disabled={!selectedCategory || subcategoriesForCategory.length === 0}
-                      style={{ colorScheme: dark ? 'dark' : 'light' }}
-                      className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${t.inputBg} ${t.ring}`}
-                    >
-                      <option value="">{!selectedCategory ? 'Elige una categoría…' : subcategoriesForCategory.length === 0 ? 'Sin subcategorías' : 'Elige una subcategoría…'}</option>
-                      {subcategoriesForCategory.map(sub => <option key={sub} value={sub}>{sub}</option>)}
-                    </select>
+                      placeholder={!selectedCategory ? 'Elige una categoría…' : subcategoriesForCategory.length === 0 ? 'Sin subcategorías' : 'Elige una subcategoría…'}
+                      ariaLabel="Subcategoría"
+                    />
                     <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                       {!selectedCategory ? 'Primero elige una categoría' : subcategoriesForCategory.length === 0 ? 'Esta categoría no usa subcategorías' : selectedSubcategory ? `${blocksToShow.length} ${blocksToShow.length === 1 ? 'bloque' : 'bloques'}` : 'Elige para filtrar bloques'}
                     </p>
                   </div>
                   <div>
                     <label htmlFor="history-block" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Bloque</label>
-                    <select
+                    <UiSelect
                       id="history-block"
-                      value={selectedBlockId || ''}
-                      onChange={(e) => setSelectedBlockId(e.target.value ? Number(e.target.value) : null)}
+                      dark={dark}
+                      value={selectedBlockId ? String(selectedBlockId) : ''}
+                      options={blocksToShow.map(block => ({ value: String(block.id), label: block.name }))}
+                      onChange={(value) => setSelectedBlockId(value ? Number(value) : null)}
                       disabled={!selectedCategory || blocksToShow.length === 0}
-                      style={{ colorScheme: dark ? 'dark' : 'light' }}
-                      className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${t.inputBg} ${t.ring}`}
-                    >
-                      <option value="">
-                        {!selectedCategory ? 'Elige una categoría…' : hasSubcategories && !selectedSubcategory ? 'Elige una subcategoría…' : blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque…'}
-                      </option>
-                      {blocksToShow.map(block => <option key={block.id} value={block.id}>{block.name}</option>)}
-                    </select>
+                      placeholder={!selectedCategory ? 'Elige una categoría…' : hasSubcategories && !selectedSubcategory ? 'Elige una subcategoría…' : blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque…'}
+                      ariaLabel="Bloque"
+                    />
                     <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                       {selectedBlock ? `${selectedBlock.puzzleCount} ${selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}` : !selectedCategory ? 'Primero elige una categoría' : hasSubcategories && !selectedSubcategory ? 'Primero elige una subcategoría' : blocksToShow.length === 0 ? 'Sin bloques en esta selección' : 'Elige un bloque para ver intentos'}
                     </p>

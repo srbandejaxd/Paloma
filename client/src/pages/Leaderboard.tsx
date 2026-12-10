@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { fetchBlocks, fetchLeaderboard, LeaderboardEntry, fetchVisionLeaderboard, VisionLeaderboardEntry } from '../lib/api'
 import { Block } from '../types'
+import UiSelect from '../components/UiSelect'
 
 interface RankingEntry extends LeaderboardEntry {
   rank: number
@@ -415,58 +416,47 @@ export default function Leaderboard() {
                 <div className="grid gap-6 md:grid-cols-3">
                   <div>
                     <label htmlFor="leaderboard-category" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Categoría</label>
-                    <select
+                    <UiSelect
                       id="leaderboard-category"
+                      dark={dark}
                       value={selectedCategory || ''}
-                      onChange={(e) => selectCategory(e.target.value || null)}
-                      style={{ colorScheme: dark ? 'dark' : 'light' }}
-                      className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none ${t.inputBg} ${t.ring}`}
-                    >
-                      <option value="">Elige una categoría…</option>
-                      {visibleCategories.map(cat => (
-                        <option key={cat.id} value={cat.id}>{cat.label}</option>
-                      ))}
-                    </select>
+                      options={visibleCategories.map(cat => ({ value: cat.id, label: cat.label }))}
+                      onChange={(value) => selectCategory(value || null)}
+                      placeholder="Elige una categoría…"
+                      ariaLabel="Categoría"
+                    />
                     <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                       {selectedCategory ? `${blocksForCategory.length} ${blocksForCategory.length === 1 ? 'bloque' : 'bloques'}` : 'Todas las categorías disponibles'}
                     </p>
                   </div>
                   <div>
                     <label htmlFor="leaderboard-subcategory" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Subcategoría</label>
-                    <select
+                    <UiSelect
                       id="leaderboard-subcategory"
+                      dark={dark}
                       value={selectedSubcategory || ''}
-                      onChange={(e) => selectSubcategory(e.target.value || null)}
+                      options={subcategoriesForCategory.map(sub => ({ value: sub, label: sub }))}
+                      onChange={(value) => selectSubcategory(value || null)}
                       disabled={!selectedCategory || !hasSubcategories}
-                      style={{ colorScheme: dark ? 'dark' : 'light' }}
-                      className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${t.inputBg} ${t.ring}`}
-                    >
-                      <option value="">{!selectedCategory ? 'Elige una categoría…' : !hasSubcategories ? 'Sin subcategorías' : 'Elige una subcategoría…'}</option>
-                      {subcategoriesForCategory.map(sub => (
-                        <option key={sub} value={sub}>{sub}</option>
-                      ))}
-                    </select>
+                      placeholder={!selectedCategory ? 'Elige una categoría…' : !hasSubcategories ? 'Sin subcategorías' : 'Elige una subcategoría…'}
+                      ariaLabel="Subcategoría"
+                    />
                     <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                       {!selectedCategory ? 'Primero elige una categoría' : !hasSubcategories ? 'Esta categoría no usa subcategorías' : selectedSubcategory ? `${blocksToShow.length} ${blocksToShow.length === 1 ? 'bloque' : 'bloques'}` : 'Elige para filtrar bloques'}
                     </p>
                   </div>
                   <div>
                     <label htmlFor="leaderboard-block" className={`mb-2 block font-mono text-[10px] ${t.text3}`}>Bloque</label>
-                    <select
+                    <UiSelect
                       id="leaderboard-block"
-                      value={selectedBlockId || ''}
-                      onChange={(e) => setSelectedBlockId(e.target.value ? Number(e.target.value) : null)}
+                      dark={dark}
+                      value={selectedBlockId ? String(selectedBlockId) : ''}
+                      options={blocksToShow.map(block => ({ value: String(block.id), label: block.name }))}
+                      onChange={(value) => setSelectedBlockId(value ? Number(value) : null)}
                       disabled={!selectedCategory || blocksToShow.length === 0}
-                      style={{ colorScheme: dark ? 'dark' : 'light' }}
-                      className={`w-full rounded-lg border px-4 py-3 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${t.inputBg} ${t.ring}`}
-                    >
-                      <option value="">
-                        {!selectedCategory ? 'Elige una categoría…' : hasSubcategories && !selectedSubcategory ? 'Elige una subcategoría…' : blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque…'}
-                      </option>
-                      {blocksToShow.map(block => (
-                        <option key={block.id} value={block.id}>{block.name}</option>
-                      ))}
-                    </select>
+                      placeholder={!selectedCategory ? 'Elige una categoría…' : hasSubcategories && !selectedSubcategory ? 'Elige una subcategoría…' : blocksToShow.length === 0 ? 'Sin bloques' : 'Elige un bloque…'}
+                      ariaLabel="Bloque"
+                    />
                     <p className={`mt-2 font-mono text-[10px] ${t.text3}`}>
                       {selectedBlock ? `${selectedBlock.puzzleCount} ${selectedBlock.puzzleCount === 1 ? 'puzzle' : 'puzzles'}` : !selectedCategory ? 'Primero elige una categoría' : hasSubcategories && !selectedSubcategory ? 'Primero elige una subcategoría' : blocksToShow.length === 0 ? 'Sin bloques en esta selección' : 'Elige un bloque para ver el ranking'}
                     </p>
