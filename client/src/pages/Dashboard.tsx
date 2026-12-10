@@ -150,7 +150,7 @@ const TOOLS: { path: string; icon: IconName; label: string; sub: string; desc: s
     icon: 'history',
     label: 'Historial',
     sub: 'Seguimiento de sesiones',
-    desc: 'Consulta intentos, tiempos, rachas y calendario. El progreso de La Paloma tiene su propio seguimiento dentro de Ciclos.',
+    desc: 'Consulta intentos, tiempos, rachas y calendario de tus ciclos.',
   },
   {
     path: '/leaderboard',
@@ -292,12 +292,12 @@ export default function Dashboard() {
 
           <div className={`mt-12 md:mt-16 border-t ${t.border}`}>
             <a
-              href="#la-paloma"
+              href="#ciclos"
               className={`group grid grid-cols-[2.5rem_1fr_auto] md:grid-cols-[4rem_1fr_auto] items-center gap-4 md:gap-8 border-b ${t.border} py-6 md:py-7 ${t.hoverBg} transition-colors ${t.ring}`}
             >
               <span className="font-display text-2xl md:text-3xl leading-none" style={{ color: accentColor }}>01</span>
               <span>
-                <span className={`block font-display text-2xl md:text-4xl leading-none ${t.text}`}>La Paloma</span>
+                <span className={`block font-display text-2xl md:text-4xl leading-none ${t.text}`}>Ciclos</span>
                 <span className={`mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] ${t.text3}`}>
                   <span className="inline-flex items-center gap-1.5" aria-hidden="true">
                     {[0, 1, 2, 3].map(i => (
@@ -333,13 +333,13 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <section id="la-paloma" className={`border-t ${t.border} scroll-mt-28`}>
+        <section id="ciclos" className={`border-t ${t.border} scroll-mt-28`}>
           <div className="max-w-7xl mx-auto px-6 py-16 md:py-24">
             <div className="grid lg:grid-cols-[1fr_0.95fr] gap-12 lg:gap-20 items-start">
               <div>
                 <p className={`font-mono text-[10px] ${t.text3}`}>01 · Método principal</p>
                 <h2 className={`mt-4 font-display text-4xl md:text-6xl leading-[1.02] ${t.text}`}>
-                  La Paloma.
+                  Ciclos.
                 </h2>
                 <p className={`mt-3 text-sm ${t.text3}`}>Ciclos de repetición espaciada</p>
                 <div className={`mt-8 max-w-xl space-y-5 text-base leading-relaxed ${t.text2}`}>
@@ -356,7 +356,7 @@ export default function Dashboard() {
                 </div>
                 <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                   <button onClick={() => navigate('/cycles')} className={primaryBtn}>
-                    Abrir La Paloma
+                    Abrir Ciclos
                   </button>
                   <p className={`font-mono text-[10px] ${t.text3}`}>
                     4 repasos · sesiones cronometradas · intervalos crecientes

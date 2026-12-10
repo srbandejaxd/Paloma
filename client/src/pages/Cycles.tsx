@@ -645,7 +645,7 @@ function formatDate(iso: string): string {
 	        <Nav />
 	        <div className="max-w-6xl mx-auto px-6 py-16 md:py-24">
 	          <section>
-	            <p className={`font-mono text-[11px] ${t.text3}`}>Método principal · La Paloma</p>
+	            <p className={`font-mono text-[11px] ${t.text3}`}>Método principal · Ciclos</p>
 	            <h1 className={`mt-5 font-display text-6xl sm:text-7xl md:text-8xl leading-[0.92] tracking-[-0.02em] ${t.text}`}>
 	              Ciclos.
 	            </h1>
@@ -671,7 +671,7 @@ function formatDate(iso: string): string {
 	                <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] ${t.text3}`}>
 	                  <span className="inline-flex items-center gap-2">
 	                    <span className="h-px w-6" style={{ backgroundColor: accentColor }} />
-	                    Con La Paloma
+	                    Con Ciclos
 	                  </span>
 	                  <span className="inline-flex items-center gap-2">
 	                    <span className="h-px w-6 border-t border-dashed" style={{ borderColor: t.muted }} />
@@ -717,7 +717,7 @@ function formatDate(iso: string): string {
 	              <div>
 	                <p className={`font-mono text-[10px] ${t.text3}`}>02 · La diferencia</p>
 	                <h2 className={`mt-4 font-display text-3xl md:text-5xl leading-[1.02] ${t.text}`}>
-	                  Woodpecker vs. La Paloma.
+	                  Woodpecker vs. Ciclos.
 	                </h2>
 	                <p className={`mt-7 text-base leading-relaxed ${t.text2}`}>
 	                  El Woodpecker propone 6 repasos con intervalos <strong className={t.text}>decrecientes</strong>.
@@ -726,19 +726,19 @@ function formatDate(iso: string): string {
 	                  efectividad y desperdicia tiempo de estudio.
 	                </p>
 	                <p className={`mt-4 text-base leading-relaxed ${t.text2}`}>
-	                  La Paloma invierte la progresión: los primeros descansos son los más cortos
+	                  Ciclos invierte la progresión: los primeros descansos son los más cortos
 	                  (cuando el material es nuevo y difícil) y los últimos son largos (cuando ya está
 	                  casi consolidado).
 	                </p>
 
 	                <div className={`mt-8 overflow-hidden rounded-xl border ${t.border}`}>
 	                  <table className="w-full border-collapse text-left">
-	                    <caption className="sr-only">Días de descanso entre repasos en el Woodpecker original y en La Paloma</caption>
+	                    <caption className="sr-only">Días de descanso entre repasos en el Woodpecker original y en Ciclos</caption>
 	                    <thead>
 	                      <tr className={`border-b ${t.border}`}>
 	                        <th className={`px-4 py-3 font-mono text-[10px] font-normal ${t.text3}`}>Repaso</th>
 	                        <th className={`px-4 py-3 font-mono text-[10px] font-normal ${t.text3}`}>Woodpecker original</th>
-	                        <th className={`px-4 py-3 font-mono text-[10px] font-normal ${t.accentText}`}>La Paloma</th>
+	                        <th className={`px-4 py-3 font-mono text-[10px] font-normal ${t.accentText}`}>Ciclos</th>
 	                      </tr>
 	                    </thead>
 	                    <tbody>
@@ -773,8 +773,8 @@ function formatDate(iso: string): string {
 	                </div>
 	                <p className={`mt-4 text-xs leading-relaxed ${t.text3}`}>
 	                  Días de descanso entre repasos. La app trabaja con cuatro repasos; la tabla compara
-	                  esos cuatro. La Paloma los hace crecer; el Woodpecker original los reduce. Por
-	                  defecto, los repasos de La Paloma trabajan 10 → 7 → 4 → 1 día. Los valores
+	                  esos cuatro. Ciclos los hace crecer; el Woodpecker original los reduce. Por
+	                  defecto, los repasos de Ciclos trabajan 10 → 7 → 4 → 1 día. Los valores
 	                  anteriores son el punto de partida: al crear un macrociclo puedes ajustar
 	                  libremente los días de trabajo y descanso de cada repaso según tu ritmo,
 	                  disponibilidad o preferencia.
@@ -820,7 +820,7 @@ function formatDate(iso: string): string {
 	                  Tu primer macrociclo.
 	                </h2>
 	                <p className={`mt-3 max-w-xl text-sm leading-relaxed ${t.text2}`}>
-	                  Por defecto los repasos siguen la progresión de La Paloma: 10 → 7 → 4 → 1 día de
+	                  Por defecto los repasos siguen la progresión de Ciclos: 10 → 7 → 4 → 1 día de
 	                  trabajo, con descansos crecientes de 1, 3, 5 y 7 días. Al crear un macrociclo
 	                  puedes personalizar esta configuración.
 	                </p>
@@ -841,7 +841,7 @@ function formatDate(iso: string): string {
 	              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
 	              <span className={`font-display text-lg leading-none ${t.text}`}>Woodpecker</span>
 	            </div>
-	            <p className={`font-mono text-[10px] ${t.text3}`}>La Paloma · repetición espaciada</p>
+	            <p className={`font-mono text-[10px] ${t.text3}`}>Ciclos · repetición espaciada</p>
 	            <button
 	              onClick={() => { logout(); navigate('/') }}
 	              className={`self-start sm:self-auto text-xs ${t.text3} ${t.hoverText} transition-colors ${t.ring}`}
@@ -988,7 +988,7 @@ function formatDate(iso: string): string {
 	        <div className="max-w-6xl mx-auto px-6 py-14 md:py-20">
 	          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
 	            <div>
-	              <p className={`font-mono text-[10px] ${t.text3}`}>La Paloma</p>
+	              <p className={`font-mono text-[10px] ${t.text3}`}>Ciclos</p>
 	              <h1 className={`mt-4 font-display text-5xl md:text-7xl leading-[0.92] tracking-[-0.02em] ${t.text}`}>
 	                Mis macrociclos.
 	              </h1>
@@ -1412,7 +1412,7 @@ function formatDate(iso: string): string {
 	              <div className="flex items-center gap-2.5 min-w-0">
 	                <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: accentColor }} />
 	                <span className={`hidden sm:inline font-display text-lg leading-none ${t.text}`}>Woodpecker</span>
-	                <span className={`font-mono text-[10px] ${t.text3}`}>La Paloma</span>
+	                <span className={`font-mono text-[10px] ${t.text3}`}>Ciclos</span>
 	              </div>
 
 	              <div className="flex items-center gap-5 sm:gap-7">

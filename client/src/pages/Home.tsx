@@ -99,7 +99,7 @@ const TOOLS: { icon: ToolName; name: string; sub: string; desc: string; tag?: 'p
     icon: 'cycles',
     name: 'Ciclos',
     sub: 'La Paloma, el método principal',
-    desc: 'Crea un macrociclo y recorre el mismo material en cuatro repasos. Los descansos crecen, las sesiones se cronometran y cada vuelta debería costarte menos tiempo.',
+    desc: 'Crea un macrociclo y recorre el mismo material (Libro WoodPecker) en cuatro repasos. Los descansos crecen, las sesiones se cronometran y cada vuelta debería costarte menos tiempo.',
     tag: 'principal',
   },
   {
