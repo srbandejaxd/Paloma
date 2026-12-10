@@ -772,7 +772,8 @@ export default function Endings() {
     titles.forEach(title => {
       if (attempts.some(a => a.title === title && a.result === 'victoria')) won++
     })
-    return { won, total: titles.size }
+    const chapterAttempts = attempts.filter(a => titles.has(a.title)).length
+    return { won, total: titles.size, attempts: chapterAttempts }
   }
 
   function filterChapters(chs: Chapter[]): Chapter[] {
@@ -965,7 +966,7 @@ export default function Endings() {
         {visible.map((ch, ci) => {
           const { number, name } = splitChapterTitle(ch.title)
           const isOpen = searching || openSet.has(ch.title)
-          const { won, total } = chapterStats(ch)
+          const { won, total, attempts: chapterAttempts } = chapterStats(ch)
           const pct = total ? Math.round((won / total) * 100) : 0
           const isTest = /test/i.test(name)
           return (
@@ -983,13 +984,19 @@ export default function Endings() {
                     <span className={`text-base md:text-lg font-semibold ${t.text}`}>{name}</span>
                     {isTest && <span className="font-mono text-[10px] px-1.5 py-0.5 rounded" style={{ backgroundColor: accentWash, color: accentColor }}>Test</span>}
                   </span>
-                  <span className={`block text-xs ${t.text3} mt-1`}>
-                    {ch.endings.length} posiciones{won > 0 ? ` · ${won} superadas` : ''}
+                  <span className={`mt-1 block text-[13px] leading-snug font-medium ${t.text2}`}>
+                    {ch.endings.length} posiciones
+                    {chapterAttempts > 0 && (
+                      <> · <strong className={`font-bold ${t.text}`}>{chapterAttempts} {chapterAttempts === 1 ? 'intento' : 'intentos'}</strong></>
+                    )}
+                    {won > 0 && (
+                      <> · <strong className="font-bold text-green-500">{won} {won === 1 ? 'superada' : 'superadas'}</strong></>
+                    )}
                   </span>
                 </span>
                 <span className="flex items-center gap-4">
                   <span className="hidden sm:flex flex-col items-end gap-1.5 w-20">
-                    <span className={`font-mono text-[11px] tabular-nums ${won > 0 ? '' : t.text3}`} style={won > 0 ? { color: accentColor } : undefined}>{won}/{total}</span>
+                    <span className={`font-mono text-sm font-bold tabular-nums ${won > 0 ? 'text-green-500' : t.text2}`}>{won}/{total}</span>
                     <span className={`block h-[3px] w-full rounded-full overflow-hidden ${dark ? 'bg-[#2A2A3A]' : 'bg-[#D9D2C8]'}`}>
                       <span className="block h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, backgroundColor: accentColor }} />
                     </span>
@@ -1018,7 +1025,7 @@ export default function Endings() {
                         </span>
                         <span className="flex items-center gap-3 pt-0.5">
                           {st.attempts > 0 && (
-                            <span className={`font-mono text-[10px] tabular-nums ${st.wins > 0 ? 'text-green-500' : t.text3}`}>{st.wins}/{st.attempts}</span>
+                            <span className={`font-mono text-[11px] font-bold tabular-nums ${st.wins > 0 ? 'text-green-500' : t.text2}`}>{st.wins}/{st.attempts}</span>
                           )}
                           <IconChevronRight className={`${t.text3} opacity-50`} />
                         </span>
