@@ -20,18 +20,59 @@ import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import { useAuth } from '../lib/auth'
 
-const NAV_ITEMS = [
-  { path: '/home',        label: 'Home',      icon: '🏠' },
-  { path: '/cycles',      label: 'Ciclos',    icon: '🕊️' },
-  { path: '/solo',        label: 'Solo',      icon: '⚡' },
-  { path: '/puzzles',     label: 'Puzzles',   icon: '📚' },
-  { path: '/vision',      label: 'Visión',    icon: '👁' },
-  { path: '/history',     label: 'Historial', icon: '📋' },
-  { path: '/leaderboard', label: 'Ranking',   icon: '🏆' },
-  { path: '/blind',       label: 'Ciego',     icon: '🎲' },
-  { path: '/openings',    label: 'Aperturas', icon: '♟' },
-  { path: '/endings',     label: 'Finales',   icon: '♚' },
+type NavIconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
+
+const NAV_ITEMS: { path: string; label: string; icon: NavIconName }[] = [
+  { path: '/home', label: 'Home', icon: 'home' },
+  { path: '/cycles', label: 'Ciclos', icon: 'cycles' },
+  { path: '/solo', label: 'Solo', icon: 'solo' },
+  { path: '/puzzles', label: 'Puzzles', icon: 'puzzles' },
+  { path: '/vision', label: 'Visión', icon: 'vision' },
+  { path: '/history', label: 'Historial', icon: 'history' },
+  { path: '/leaderboard', label: 'Ranking', icon: 'ranking' },
+  { path: '/blind', label: 'Ciego', icon: 'blind' },
+  { path: '/openings', label: 'Aperturas', icon: 'openings' },
+  { path: '/endings', label: 'Finales', icon: 'endings' },
 ]
+
+function NavIcon({ name, size = 15 }: { name: NavIconName; size?: number }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.6,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  } as const
+
+  switch (name) {
+    case 'home':
+      return <svg {...common}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+    case 'cycles':
+      return <svg {...common}><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>
+    case 'openings':
+      return <svg {...common}><circle cx="12" cy="5.5" r="2.5"/><path d="M10.3 9h3.4L15 15H9l1.3-6Z"/><path d="M8 15h8l1.2 3H6.8L8 15Z"/><path d="M5.5 21h13"/></svg>
+    case 'endings':
+      return <svg {...common}><path d="M4 18h16"/><path d="M5 8.5l3.2 2.7L12 4l3.8 7.2L19 8.5V17H5V8.5Z"/></svg>
+    case 'solo':
+      return <svg {...common}><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+    case 'puzzles':
+      return <svg {...common}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    case 'vision':
+      return <svg {...common}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+    case 'blind':
+      return <svg {...common}><path d="m3 3 18 18"/><path d="M10.6 6.2A11 11 0 0 1 12 6c6.5 0 10 6 10 6a17.7 17.7 0 0 1-3.2 3.8"/><path d="M6.6 6.6C3.6 8.4 2 12 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/></svg>
+    case 'history':
+      return <svg {...common}><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+    case 'ranking':
+      return <svg {...common}><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/></svg>
+    default:
+      return null
+  }
+}
 
 const INITIAL_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 const COVER_FEN = '1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1'
@@ -708,14 +749,20 @@ export default function Endings() {
     bg:'bg-[#0A0A0F]', bg2:'bg-[#12121A]', bg3:'bg-[#1C1C28]',
     border:'border-[#252535]', borderRaw:'#252535',
     text:'text-[#E8E6E0]', text2:'text-[#B8B5AC]', text3:'text-[#7A776E]',
+    accentText:'text-[#D4A017]', accentBg:'bg-[#D4A017]', accentInk:'text-[#0A0A0F]',
     hoverText:'hover:text-[#E8E6E0]', hoverBg:'hover:bg-[#1C1C28]',
     placeholder:'placeholder:text-[#7A776E]', field:'bg-transparent border-[#252535]',
+    track:'bg-[#252535]',
+    ring:'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]',
   } : {
     bg:'bg-[#F5F0E8]', bg2:'bg-[#EDE8DF]', bg3:'bg-[#E2DBD0]',
     border:'border-[#D4CABF]', borderRaw:'#D4CABF',
     text:'text-[#1A1814]', text2:'text-[#4A4640]', text3:'text-[#8A8478]',
+    accentText:'text-[#A07810]', accentBg:'bg-[#A07810]', accentInk:'text-[#F5F0E8]',
     hoverText:'hover:text-[#1A1814]', hoverBg:'hover:bg-[#EDE8DF]',
     placeholder:'placeholder:text-[#8A8478]', field:'bg-transparent border-[#D4CABF]',
+    track:'bg-[#D4CABF]',
+    ring:'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A07810]',
   }
   const accentColor = dark ? '#D4A017' : '#A07810'
   const onAccent = dark ? 'text-[#0A0A0F]' : 'text-[#F5F0E8]'
@@ -733,25 +780,41 @@ export default function Endings() {
 
   function Nav() {
     return (
-      <nav className={`sticky top-0 z-50 ${t.bg2} ${t.border} border-b backdrop-blur-xl bg-opacity-95`}>
-        <div className="max-w-7xl mx-auto px-6 py-5">
-          <div className="flex items-start justify-between mb-6">
-            <div>
-              <p className={`text-xs uppercase tracking-[0.15em] ${t.text3} mb-1`}>Bienvenido de vuelta</p>
-              <h1 className={`text-3xl font-bold ${t.text} leading-none`} style={{ letterSpacing: '-0.02em' }}>{user?.nickname}</h1>
+      <nav className={`sticky top-0 z-50 ${t.bg2} border-b ${t.border} backdrop-blur-xl transition-colors duration-300`}>
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="flex items-center justify-between gap-4 py-4">
+            <div className="flex min-w-0 items-baseline gap-2.5">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accentColor }} />
+              <span className={`font-display text-xl leading-none ${t.text}`}>Woodpecker</span>
+              <span className={`hidden font-mono text-[10px] sm:inline ${t.text3}`}>panel de entrenamiento</span>
             </div>
-            <button onClick={toggleTheme} aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'} className={`flex items-center justify-center w-10 h-10 rounded-lg ${t.bg3} ${t.border} border transition-all hover:scale-105 ${t.text3} ${focusRing}`}>{dark ? <SunIcon /> : <MoonIcon />}</button>
+            <button
+              onClick={toggleTheme}
+              aria-label={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+              title={dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${t.bg3} ${t.border} ${t.text3} ${t.hoverText} ${t.ring}`}
+            >
+              {dark ? <SunIcon /> : <MoonIcon />}
+            </button>
           </div>
-          <div className="flex items-center gap-0 overflow-x-auto pb-2">
+          <div className="flex items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {NAV_ITEMS.map((item, idx) => {
               const isActive = location.pathname === item.path
               return (
-                <div key={item.path} className="flex items-center">
-                  <button onClick={() => navigate(item.path)} aria-current={isActive ? 'page' : undefined} className={`px-4 py-2 flex items-center gap-2 text-sm font-medium transition-all relative group ${isActive ? t.text : `${t.text2} ${t.hoverText}`} ${focusRing}`}>
-                    <span className="text-lg">{item.icon}</span><span className="whitespace-nowrap">{item.label}</span>
-                    <div className={`absolute bottom-0 left-0 right-0 h-0.5 transition-all ${isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} style={{ backgroundColor: accentColor }} />
+                <div key={item.path} className="flex shrink-0 items-center">
+                  <button
+                    onClick={() => navigate(item.path)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative flex items-center gap-2 px-3.5 py-2 text-sm font-medium transition-colors ${t.ring} ${isActive ? t.text : `${t.text3} ${t.hoverText}`}`}
+                  >
+                    <NavIcon name={item.icon} size={15} />
+                    <span className="whitespace-nowrap">{item.label}</span>
+                    <span
+                      className={`absolute bottom-0 left-2 right-2 h-0.5 rounded-full transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}`}
+                      style={{ backgroundColor: accentColor }}
+                    />
                   </button>
-                  {idx < NAV_ITEMS.length - 1 && <div className={`w-px h-4 ${t.border} border-l`} />}
+                  {idx < NAV_ITEMS.length - 1 && <span className="h-3 w-px" style={{ backgroundColor: t.borderRaw }} />}
                 </div>
               )
             })}
@@ -921,7 +984,12 @@ export default function Endings() {
             </div>
           </figcaption>
           <div className={`mt-3 pt-3 border-t ${t.border} flex justify-end`}>
-            <a href={lichessUrl} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1.5 text-[11px] font-mono ${t.text3} ${t.hoverText} transition-colors ${focusRing}`}>
+            <a
+              href={lichessUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${t.border} ${t.bg3} ${t.accentText} ${t.ring}`}
+            >
               Analizar en Lichess <IconExternal />
             </a>
           </div>
@@ -1116,10 +1184,14 @@ export default function Endings() {
         <main className="max-w-6xl mx-auto w-full px-6">
           <section className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-20 items-center py-14 md:py-24">
             <div>
-              <p className={`text-sm ${t.text3} mb-4`}>Jesús de la Villa · 100 finales que hay que saber</p>
+              <p className={`mb-4 flex flex-wrap items-center gap-x-3 gap-y-1`}>
+                <span className={`font-display text-xl md:text-2xl leading-tight ${t.text}`}>Jesús de la Villa</span>
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+                <span className={`font-mono text-xs font-semibold tracking-wide ${t.accentText}`}>100 FINALES QUE HAY QUE SABER</span>
+              </p>
               <h2 className="font-display text-6xl md:text-8xl leading-[0.95] mb-6" style={{ letterSpacing: '-0.02em' }}>Finales</h2>
               <p className={`text-base md:text-lg ${t.text2} leading-relaxed max-w-xl mb-8`}>
-                Cien posiciones que aparecen una y otra vez en las partidas reales. Primero la teoría, jugada a jugada. Después, la misma posición contra el motor.
+                Cien finales que aparecen una y otra vez en las partidas reales. Primero la teoría, jugada a jugada. Después, la misma posición contra el motor.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <button onClick={() => setScreen('list')} className={primaryBtn} style={{ backgroundColor: accentColor }}>
@@ -1543,7 +1615,7 @@ export default function Endings() {
                       <p className={`font-mono text-[11px] ${t.text3} mb-2`}>Antes de empezar</p>
                       <h3 className="font-display text-2xl md:text-3xl leading-tight mb-3">Estúdiala o pruébala contra Stockfish.</h3>
                       <p className={`text-sm ${t.text2} leading-relaxed max-w-md mb-8`}>
-                        Abre la explicación para recorrer las jugadas comentadas y sus variantes, o juega la posición sin ayuda. Las jugadas permanecen ocultas hasta que empieces.
+                        Abre la explicación para recorrer las jugadas comentadas y sus variantes, o juega la posición sin ayuda. Las jugadas permanecen ocultas hasta que empieces. También puedes abrirla en Lichess para analizarla con el motor.
                       </p>
                       <div className="flex flex-wrap gap-3">
                         <button onClick={startTheoryStudy} className={primaryBtn} style={{ backgroundColor: accentColor }}>
