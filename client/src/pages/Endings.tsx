@@ -410,27 +410,73 @@ function bestMoveForSide(g: Chess, side: 'white' | 'black'): string | null {
   return chosen
 }
 
-function getBestMove(fen: string): Promise<string | null> {
-  return new Promise((resolve) => {
-    let worker: Worker
-    try { worker = new Worker('/stockfish/stockfish-19-lite-single.js') } catch { resolve(null); return }
-    const timeout = setTimeout(() => { try { worker.terminate() } catch {} ; resolve(null) }, 15000)
-    worker.onmessage = (e) => {
-      const line = String(e.data || '')
-      if (line === 'uciok') {
-        worker.postMessage('isready')
-      } else if (line === 'readyok') {
-        worker.postMessage(`position fen ${fen}`)
-        worker.postMessage('go depth 12')
-      } else if (line.startsWith('bestmove')) {
-        clearTimeout(timeout)
-        const m = line.match(/bestmove (\S+)/)
-        try { worker.terminate() } catch {}
-        resolve(m ? m[1] : null)
+// Worker persistente: se crea una sola vez para conservar la tabla hash
+// entre jugadas (antes se recreaba y se destruía en cada respuesta).
+let engineWorker: Worker | null = null
+let engineReady = false
+let engineResolve: ((move: string | null) => void) | null = null
+let enginePendingFen: string | null = null
+
+function sendEngineSearch(fen: string) {
+  if (!engineWorker) return
+  engineWorker.postMessage(`position fen ${fen}`)
+  engineWorker.postMessage('setoption name Hash value 64')
+  engineWorker.postMessage('go depth 20 movetime 2000')
+}
+
+function ensureEngine(): Worker | null {
+  if (engineWorker) return engineWorker
+  try {
+    engineWorker = new Worker('/stockfish/stockfish-19-lite-single.js')
+  } catch {
+    return null
+  }
+  engineWorker.onmessage = (e) => {
+    const line = String(e.data || '')
+    if (line === 'uciok') {
+      engineWorker?.postMessage('isready')
+    } else if (line === 'readyok') {
+      engineReady = true
+      if (enginePendingFen) {
+        const fen = enginePendingFen
+        enginePendingFen = null
+        sendEngineSearch(fen)
       }
+    } else if (line.startsWith('bestmove')) {
+      const resolve = engineResolve
+      engineResolve = null
+      resolve?.(line.match(/bestmove (\S+)/)?.[1] ?? null)
     }
-    worker.onerror = () => { clearTimeout(timeout); try { worker.terminate() } catch {} ; resolve(null) }
-    worker.postMessage('uci')
+  }
+  engineWorker.onerror = () => {
+    const resolve = engineResolve
+    engineResolve = null
+    engineReady = false
+    enginePendingFen = null
+    engineWorker = null
+    resolve?.(null)
+  }
+  engineWorker.postMessage('uci')
+  return engineWorker
+}
+
+function getBestMove(fen: string): Promise<string | null> {
+  const worker = ensureEngine()
+  if (!worker) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    engineResolve = resolve
+    if (engineReady) {
+      sendEngineSearch(fen)
+    } else {
+      enginePendingFen = fen
+    }
+    setTimeout(() => {
+      if (engineResolve === resolve) {
+        engineResolve = null
+        try { engineWorker?.postMessage('stop') } catch {}
+        resolve(null)
+      }
+    }, 10000)
   })
 }
 
@@ -590,10 +636,11 @@ export default function Endings() {
     if (g.turn() === (mc === 'white' ? 'w' : 'b')) {
       setTimeout(() => {
         getBestMove(g.fen()).then((bm) => {
-          if (bm) {
+          const moveToPlay = bm ?? bestMoveForSide(new Chess(g.fen()), mc)
+          if (moveToPlay) {
             const gg = new Chess(g.fen())
             let engineMove: ReturnType<typeof gg.move> | null = null
-            try { engineMove = gg.move(bm) } catch {}
+            try { engineMove = gg.move(moveToPlay) } catch {}
             if (engineMove) playSound(engineMove.captured ? captureSound : moveSound)
             setPlayGame(gg); setPlayFen(gg.fen())
             if (gg.isCheckmate()) finishPlay('derrota')
@@ -610,10 +657,11 @@ export default function Endings() {
       const gg = new Chess(afterUserGame.fen())
       if (gg.turn() === (mc === 'white' ? 'w' : 'b')) {
         getBestMove(gg.fen()).then((bm) => {
-          if (bm) {
+          const moveToPlay = bm ?? bestMoveForSide(new Chess(gg.fen()), mc)
+          if (moveToPlay) {
             const ggg = new Chess(gg.fen())
             let engineMove: ReturnType<typeof ggg.move> | null = null
-            try { engineMove = ggg.move(bm) } catch {}
+            try { engineMove = ggg.move(moveToPlay) } catch {}
             if (engineMove) playSound(engineMove.captured ? captureSound : moveSound)
             setPlayGame(ggg); setPlayFen(ggg.fen())
             if (ggg.isCheckmate()) finishPlay('derrota')
