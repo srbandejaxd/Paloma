@@ -14,6 +14,7 @@ const CATEGORIES: { id: string; label: string; description: string }[] = [
   { id: 'palomita', label: 'Woodpecker Method', description: 'El método clásico de repetición espaciada.' },
   { id: 'woodpecker_method2', label: 'Woodpecker Method 2', description: 'Segunda vuelta del método Woodpecker.' },
   { id: 'patterns_must_know', label: 'Los 100 patrones que debes saber', description: 'Patrones tácticos que debes reconocer al instante.' },
+  { id: '1001_exercises', label: '1001 Chess Exercises for Beginners', description: 'Ejercicios tácticos para principiantes por temas.' },
 ]
 
 const NAV_ITEMS: { path: string; label: string; icon: IconName }[] = [

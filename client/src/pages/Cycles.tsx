@@ -30,6 +30,7 @@
 	const CATEGORIES = [
 	  { id: 'palomita', label: 'Woodpecker Method' },
 	  { id: 'woodpecker_method2', label: 'Woodpecker Method 2' },
+	  { id: '1001_exercises', label: '1001 Chess Exercises' },
 	]
 	
 	const DEFAULT_REVIEW_CONFIG = [
