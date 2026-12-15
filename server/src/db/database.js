@@ -109,24 +109,29 @@ async function seedNewBlocks() {
       blockId = existing.rows[0].id
     }
 
-    // Insertar puzzles que no existen aún por order_in_block
+    // Una sola lectura por bloque: insertar solo los puzzles que faltan
+    // y actualizar solo los que han cambiado. Antes eran 2 consultas por
+    // puzzle en cada arranque, y el seed no llegaba a los libros del final.
+    const existingPuzzles = await db.execute({
+      sql: 'SELECT order_in_block, fen, solution FROM puzzles WHERE block_id = ?',
+      args: [blockId]
+    })
+    const byOrder = new Map(existingPuzzles.rows.map(r => [Number(r.order_in_block), r]))
     for (let i = 0; i < block.puzzles.length; i++) {
       const p = block.puzzles[i]
       const orderInBlock = i + 1
-      const existingPuzzle = await db.execute({
-        sql: 'SELECT id FROM puzzles WHERE block_id = ? AND order_in_block = ?',
-        args: [blockId, orderInBlock]
-      })
-      if (existingPuzzle.rows.length === 0) {
+      const solutionJson = JSON.stringify(p.solution)
+      const current = byOrder.get(orderInBlock)
+      if (!current) {
         await db.execute({
             sql: 'INSERT INTO puzzles (block_id, order_in_block, fen, solution) VALUES (?, ?, ?, ?)',
-            args: [blockId, orderInBlock, p.fen, JSON.stringify(p.solution)]
+            args: [blockId, orderInBlock, p.fen, solutionJson]
         })
         console.log(`✓ New puzzle added: ${block.name} #${orderInBlock}`)
-      } else {
+      } else if (current.fen !== p.fen || current.solution !== solutionJson) {
         await db.execute({
             sql: 'UPDATE puzzles SET fen = ?, solution = ? WHERE block_id = ? AND order_in_block = ?',
-            args: [p.fen, JSON.stringify(p.solution), blockId, orderInBlock]
+            args: [p.fen, solutionJson, blockId, orderInBlock]
         })
       }
     }
