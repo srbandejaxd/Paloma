@@ -11,6 +11,7 @@
 	  CyclePuzzle, updateMacrocycleConfig, deleteMacrocycle
 	} from '../lib/api'
 	import PuzzleBoard from '../components/Board/PuzzleBoard'
+import UiSelect from '../components/UiSelect'
 	
 	type IconName = 'home' | 'cycles' | 'solo' | 'puzzles' | 'vision' | 'history' | 'ranking' | 'blind' | 'openings' | 'endings'
 
@@ -30,7 +31,7 @@
 	const CATEGORIES = [
 	  { id: 'palomita', label: 'Woodpecker Method' },
 	  { id: 'woodpecker_method2', label: 'Woodpecker Method 2' },
-	  { id: '1001_exercises', label: '1001 Chess Exercises' },
+	  { id: '1001_exercises', label: '1001 Chess Exercises for Beginners' },
 	]
 	
 	const DEFAULT_REVIEW_CONFIG = [
@@ -236,6 +237,52 @@ function formatDate(iso: string): string {
 	  )
 	}
 	
+	const BOOK_INFO: Record<string, { description: string; meta: string }> = {
+	  palomita: {
+	    description: 'El método clásico de repetición espaciada: el mismo set de puzzles en cuatro repasos con descansos crecientes.',
+	    meta: '22 bloques · 1129 puzzles',
+	  },
+	  woodpecker_method2: {
+	    description: 'Segunda vuelta del método Woodpecker, con más puzzles y una vuelta de tuerca a los repasos.',
+	    meta: '21 bloques · 1031 puzzles',
+	  },
+	  '1001_exercises': {
+	    description: 'De F. Masetti & R. Messa: 1001 ejercicios tácticos para principiantes organizados por temas — mates, clavadas, ataques dobles, promociones y más.',
+	    meta: '17 bloques · 985 puzzles',
+	  },
+	}
+
+	function BookCover({ categoryId, label, accent, muted, border, borderColor }: { categoryId: string; label: string; accent: string; muted: string; border: string; borderColor: string }) {
+	  const [failed, setFailed] = useState(false)
+	  useEffect(() => { setFailed(false) }, [categoryId])
+	  const initials = label.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()
+
+	  if (failed) {
+	    return (
+	      <div
+	        className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 rounded-lg border p-6 text-center"
+	        style={{ borderColor, backgroundColor: `${accent}0d` }}
+	        aria-label={`Portada de ${label} (pendiente de subir)`}
+	      >
+	        <span className="font-display text-5xl leading-none" style={{ color: accent }}>{initials}</span>
+	        <span className={`max-w-[14rem] font-mono text-[10px] leading-relaxed ${muted}`}>{label}</span>
+	        <span className={`font-mono text-[9px] ${muted}`}>portada pendiente · /portadas/{categoryId}.jpg</span>
+	      </div>
+	    )
+	  }
+
+	  return (
+	    <img
+	      src={`/portadas/${categoryId}.jpg`}
+	      alt={`Portada de ${label}`}
+	      onError={() => setFailed(true)}
+	      className="aspect-[3/4] w-full rounded-lg border object-cover"
+	      style={{ borderColor }}
+	      draggable={false}
+	    />
+	  )
+	}
+
 	export default function Cycles() {
 	  const { user, logout } = useAuth()
 	  const navigate = useNavigate()
@@ -859,10 +906,12 @@ function formatDate(iso: string): string {
 	
 	  // ── CREAR MACROCICLO ──────────────────────────────────────────────────────
 	  if (screen === 'create') {
+	    const selectedBook = CATEGORIES.find(c => c.id === createCategory)
+	    const selectedBookInfo = BOOK_INFO[createCategory]
 	    return (
 	      <div className={`min-h-screen ${t.bg} ${t.text} transition-colors duration-300`}>
 	        <Nav />
-	        <div className="max-w-3xl mx-auto px-6 py-14 md:py-20">
+	        <div className="max-w-6xl mx-auto px-6 py-14 md:py-20">
 	          <BackLink onClick={() => setScreen('list')}>Mis macrociclos</BackLink>
 
 	          <header className="mb-10">
@@ -875,22 +924,39 @@ function formatDate(iso: string): string {
 	            </p>
 	          </header>
 
-	          <div className={`rounded-xl border ${t.border} ${t.bg2} p-6 md:p-8 space-y-8`}>
+	          <div className="grid items-start gap-10 lg:grid-cols-[320px_minmax(0,1fr)]">
+	            <aside className="lg:sticky lg:top-32">
+	              <BookCover categoryId={createCategory} label={selectedBook?.label || createCategory} accent={accentColor} muted={t.text3} border={t.border} borderColor={t.rule} />
+	              <h2 className={`mt-5 font-display text-2xl leading-tight ${t.text}`}>{selectedBook?.label || createCategory}</h2>
+	              {selectedBookInfo && (
+	                <>
+	                  <p className={`mt-2 text-sm leading-relaxed ${t.text2}`}>{selectedBookInfo.description}</p>
+	                  <p className={`mt-3 font-mono text-xs font-semibold tabular-nums ${t.accentText}`}>{selectedBookInfo.meta}</p>
+	                </>
+	              )}
+	            </aside>
+
+	            <div className={`rounded-xl border ${t.border} ${t.bg2} p-6 md:p-8 space-y-8`}>
 	            <div>
-	              <label className={`block font-mono text-[10px] ${t.text3} mb-2`}>Categoría</label>
-	              <select
-	                value={createCategory}
-	                onChange={e => setCreateCategory(e.target.value)}
-	                style={{ colorScheme: dark ? 'dark' : 'light' }}
-	                className={`w-full px-4 py-3 rounded-lg border focus:outline-none ${t.inputBg}`}
-	              >
-	                {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
-	              </select>
+	              <p className={`font-mono text-[11px] ${t.accentText}`}>01</p>
+	              <label htmlFor="create-category" className={`mt-1 block font-display text-xl ${t.text}`}>Categoría</label>
+	              <div className="mt-3">
+	                <UiSelect
+	                  id="create-category"
+	                  dark={dark}
+	                  value={createCategory}
+	                  options={CATEGORIES.map(c => ({ value: c.id, label: c.label }))}
+	                  onChange={(value) => setCreateCategory(value)}
+	                  placeholder="Elige una categoría…"
+	                  ariaLabel="Categoría del macrociclo"
+	                />
+	              </div>
 	            </div>
 
 	            <div>
-	              <label className={`block font-mono text-[10px] ${t.text3} mb-2`}>Tiempo de trabajo por día</label>
-	              <div className="flex items-center gap-3 flex-wrap">
+	              <p className={`font-mono text-[11px] ${t.accentText}`}>02</p>
+	              <label className={`mt-1 block font-display text-xl ${t.text}`}>Tiempo de trabajo por día</label>
+	              <div className="mt-3 flex flex-wrap items-center gap-3">
 	                <div className="flex items-center gap-2">
 	                  <input
 	                    type="number"
@@ -898,9 +964,9 @@ function formatDate(iso: string): string {
 	                    value={createHours}
 	                    onChange={e => setCreateHours(Math.max(0, Math.floor(Number(e.target.value))))}
 	                    style={{ colorScheme: dark ? 'dark' : 'light' }}
-	                    className={`w-20 px-3 py-3 rounded-lg border focus:outline-none text-center font-mono ${t.inputBg}`}
+	                    className={`w-24 rounded-lg border px-3 py-3 text-center font-mono text-lg tabular-nums focus:outline-none ${t.inputBg} ${t.ring}`}
 	                  />
-	                  <span className={`text-sm ${t.text2}`}>horas</span>
+	                  <span className={`text-sm font-medium ${t.text2}`}>horas</span>
 	                </div>
 	                <div className="flex items-center gap-2">
 	                  <input
@@ -910,12 +976,12 @@ function formatDate(iso: string): string {
 	                    value={createMinutes}
 	                    onChange={e => setCreateMinutes(Math.min(59, Math.max(0, Math.floor(Number(e.target.value)))))}
 	                    style={{ colorScheme: dark ? 'dark' : 'light' }}
-	                    className={`w-20 px-3 py-3 rounded-lg border focus:outline-none text-center font-mono ${t.inputBg}`}
+	                    className={`w-24 rounded-lg border px-3 py-3 text-center font-mono text-lg tabular-nums focus:outline-none ${t.inputBg} ${t.ring}`}
 	                  />
-	                  <span className={`text-sm ${t.text2}`}>min</span>
+	                  <span className={`text-sm font-medium ${t.text2}`}>min</span>
 	                </div>
 	                {(createHours > 0 || createMinutes > 0) && (
-	                  <p className={`font-mono text-[11px] ${t.text3}`}>
+	                  <p className={`rounded-full px-3 py-1.5 font-mono text-xs font-semibold tabular-nums ${t.accentText}`} style={{ backgroundColor: `${accentColor}14` }}>
 	                    = {createHours > 0 ? `${createHours}h ` : ''}{createMinutes > 0 ? `${createMinutes}min` : ''} por sesión
 	                  </p>
 	                )}
@@ -924,14 +990,17 @@ function formatDate(iso: string): string {
 
 	            <div>
 	              <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
-	                <label className={`block font-mono text-[10px] ${t.text3}`}>Configuración de repasos</label>
+	                <div>
+	                  <p className={`font-mono text-[11px] ${t.accentText}`}>03</p>
+	                  <label className={`mt-1 block font-display text-xl ${t.text}`}>Configuración de repasos</label>
+	                </div>
 	                <span className={`font-mono text-[10px] ${t.text3}`}>trabajo · descanso</span>
 	              </div>
 	              <div className={`border-y ${t.border}`}>
 	                {createConfig.map((rc, idx) => (
 	                  <div key={idx} className={`flex flex-wrap items-center gap-4 py-3 border-b last:border-0 ${t.border}`}>
-	                    <span className={`font-mono text-[11px] w-20 ${t.text3}`}>Repaso {rc.review_number}</span>
-	                    <div className="flex items-center gap-2 flex-1 min-w-[140px]">
+	                    <span className={`w-24 font-display text-lg leading-none ${t.text}`}>Repaso {rc.review_number}</span>
+	                    <div className="flex min-w-[150px] flex-1 items-center gap-2">
 	                      <input
 	                        type="number" min={1} max={30}
 	                        value={rc.days_work}
@@ -941,11 +1010,11 @@ function formatDate(iso: string): string {
 	                          setCreateConfig(next)
 	                        }}
 	                        style={{ colorScheme: dark ? 'dark' : 'light' }}
-	                        className={`w-16 px-2 py-1.5 rounded-md border text-center text-sm font-mono ${t.inputBg}`}
+	                        className={`w-20 rounded-lg border px-2 py-2.5 text-center font-mono text-base tabular-nums focus:outline-none ${t.inputBg} ${t.ring}`}
 	                      />
-	                      <span className={`text-xs ${t.text3}`}>días trabajo</span>
+	                      <span className={`text-xs font-medium ${t.text2}`}>días trabajo</span>
 	                    </div>
-	                    <div className="flex items-center gap-2 flex-1 min-w-[140px]">
+	                    <div className="flex min-w-[150px] flex-1 items-center gap-2">
 	                      <input
 	                        type="number" min={0} max={14}
 	                        value={rc.days_rest}
@@ -955,9 +1024,9 @@ function formatDate(iso: string): string {
 	                          setCreateConfig(next)
 	                        }}
 	                        style={{ colorScheme: dark ? 'dark' : 'light' }}
-	                        className={`w-16 px-2 py-1.5 rounded-md border text-center text-sm font-mono ${t.inputBg}`}
+	                        className={`w-20 rounded-lg border px-2 py-2.5 text-center font-mono text-base tabular-nums focus:outline-none ${t.inputBg} ${t.ring}`}
 	                      />
-	                      <span className={`text-xs ${t.text3}`}>días descanso</span>
+	                      <span className={`text-xs font-medium ${t.text2}`}>días descanso</span>
 	                    </div>
 	                  </div>
 	                ))}
@@ -977,6 +1046,10 @@ function formatDate(iso: string): string {
 	            >
 	              {creating ? 'Creando…' : 'Crear macrociclo'}
 	            </button>
+	            <p className={`text-center text-xs leading-relaxed ${t.text3}`}>
+	              Un macrociclo activo por categoría. Podrás ajustar su configuración al crearlo.
+	            </p>
+	            </div>
 	          </div>
 	        </div>
 	      </div>
