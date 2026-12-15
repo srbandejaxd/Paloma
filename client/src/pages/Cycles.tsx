@@ -1468,11 +1468,11 @@ function formatDate(iso: string): string {
 	            </div>
 
 	            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
-	              <span className={`font-mono text-[11px] ${t.text3}`}>
-	                Libro: <strong className={`text-xs font-bold ${t.accentText}`}>{bookLabel}</strong>
+	              <span className={`font-mono text-[13px] font-semibold ${t.text2}`}>
+	                Libro: <strong className={`text-sm font-bold ${t.accentText}`}>{bookLabel}</strong>
 	              </span>
-	              <span className={`font-mono text-[11px] ${t.text3}`}>
-	                Categoría: <strong className={`text-xs font-bold ${t.text}`}>{blockCatLabel}</strong>
+	              <span className={`font-mono text-[13px] font-semibold ${t.text2}`}>
+	                Categoría: <strong className={`text-sm font-bold ${t.text}`}>{blockCatLabel}</strong>
 	              </span>
 	            </div>
 	          </div>
