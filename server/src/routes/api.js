@@ -287,7 +287,7 @@ router.post('/blind/advance', authMiddleware, async (req, res) => {
 // Obtener pool de puzzles ordenado por categoría (secuencia lineal para ciclos)
 async function getCyclePuzzles(db, category, offset, limit) {
   const result = await db.execute({
-    sql: `SELECT p.id, p.fen, p.solution, b.subcategory,
+    sql: `SELECT p.id, p.fen, p.solution, b.subcategory, b.name as blockName, b.category,
                  p.block_id as blockId, p.order_in_block as orderInBlock
           FROM puzzles p
           JOIN blocks b ON p.block_id = b.id
@@ -609,7 +609,8 @@ router.post('/cycles/reviews/:id/start-session', authMiddleware, async (req, res
       dayNumber,
       hoursPerDay: r.hoursPerDay,
       puzzle: puzzles[0],
-      puzzleIndex: absoluteStart
+      puzzleIndex: absoluteStart,
+      totalPuzzles: await getCyclePuzzleCount(db, r.category)
     })
   } catch (e) { console.error(e); res.status(500).json({ error: 'Error interno' }) }
 })
@@ -650,6 +651,7 @@ router.get('/cycles/sessions/:id/puzzle', authMiddleware, async (req, res) => {
     res.json({
       puzzle: puzzles[0],
       puzzleIndex: absoluteOffset,
+      totalPuzzles: await getCyclePuzzleCount(db, s.category),
       elapsedMs,
       limitMs,
       timeUp: false
@@ -727,6 +729,7 @@ router.post('/cycles/sessions/:id/submit', authMiddleware, async (req, res) => {
     res.json({
       sessionComplete: false,
       nextPuzzle: nextPuzzles[0],
+      totalPuzzles: await getCyclePuzzleCount(db, s.category),
       elapsedMs,
       limitMs
     })

@@ -1404,7 +1404,11 @@ function formatDate(iso: string): string {
 	    )
 	  }
 	
-	    const subcatInfo = currentPuzzle?.subcategory ? SUBCATEGORY_LABELS[currentPuzzle.subcategory] : null
+	    const bookLabel = CATEGORIES.find(c => c.id === (activeMacrocycle?.category || currentPuzzle?.category))?.label
+	      || activeMacrocycle?.category || currentPuzzle?.category || 'Ciclos'
+	    const blockCatLabel = currentPuzzle?.subcategory
+	      ? (SUBCATEGORY_LABELS[currentPuzzle.subcategory]?.label || currentPuzzle.subcategory)
+	      : (currentPuzzle?.blockName || '—')
 	
 	    return (
 	      <div className={`min-h-screen ${t.bg} ${t.text} flex flex-col transition-colors duration-300`}>
@@ -1429,9 +1433,10 @@ function formatDate(iso: string): string {
 	                  </p>
 	                </div>
 	                <div>
-	                  <p className={`font-mono text-[9px] ${t.text3}`}>Puzzle</p>
-	                  <p className={`font-mono text-sm tabular-nums leading-none ${t.text2}`}>
-	                    {puzzleIndex + 1}{sessionTotal ? ` / ${sessionTotal}` : ''}
+	                  <p className={`font-mono text-[10px] font-semibold ${t.text2}`}>Puzzle</p>
+	                  <p className="font-mono text-2xl font-bold tabular-nums leading-none">
+	                    <span style={{ color: accentColor }}>{puzzleIndex + 1}</span>
+	                    {sessionTotal ? <span className={t.text3}> / {sessionTotal}</span> : null}
 	                  </p>
 	                </div>
 	              </div>
@@ -1461,6 +1466,15 @@ function formatDate(iso: string): string {
 	                style={{ width: `${(1 - progress) * 100}%`, backgroundColor: timerWarning ? '#E74C3C' : accentColor }}
 	              />
 	            </div>
+
+	            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+	              <span className={`font-mono text-[11px] ${t.text3}`}>
+	                Libro: <strong className={`text-xs font-bold ${t.accentText}`}>{bookLabel}</strong>
+	              </span>
+	              <span className={`font-mono text-[11px] ${t.text3}`}>
+	                Categoría: <strong className={`text-xs font-bold ${t.text}`}>{blockCatLabel}</strong>
+	              </span>
+	            </div>
 	          </div>
 	        </div>
 
@@ -1479,12 +1493,6 @@ function formatDate(iso: string): string {
 	              />
 	            )}
 
-	            {subcatInfo && (
-	              <div className="mt-5 flex items-center justify-center gap-3">
-	                <span className={`font-mono text-[10px] ${t.text3}`}>Categoría</span>
-	                <span className="font-display text-lg" style={{ color: subcatInfo.color }}>{subcatInfo.label}</span>
-	              </div>
-	            )}
 	          </div>
 	        </div>
 	      </div>

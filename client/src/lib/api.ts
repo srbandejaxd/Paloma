@@ -236,6 +236,8 @@ export interface CyclePuzzle {
   solution: string[]
   subcategory: string | null
   blockId: number
+  blockName?: string
+  category?: string
   orderInBlock: number
 }
 
