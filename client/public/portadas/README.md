@@ -9,4 +9,4 @@ El nombre del archivo debe ser el `id` de la categoría en `client/src/pages/Cyc
 - `1001_exercises.jpg` — 1001 Chess Exercises for Beginners
 
 La pantalla de crear macrociclo las carga desde `/portadas/<id>.jpg`.
-Si una portada aún no existe, se muestra un placeholder elegante con las iniciales del libro.
+Si una portada aún no existe, se muestra un placeholder elegante con las iniciales del libro..
