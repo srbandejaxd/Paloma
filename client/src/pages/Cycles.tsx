@@ -32,6 +32,8 @@ import UiSelect from '../components/UiSelect'
 	  { id: 'palomita', label: 'Woodpecker Method' },
 	  { id: 'woodpecker_method2', label: 'Woodpecker Method 2' },
 	  { id: '1001_exercises', label: '1001 Chess Exercises for Beginners' },
+	  { id: '1001_club_players', label: '1001 Chess Exercises for Club Players' },
+	  { id: '1001_advanced_club_players', label: '1001 Chess Exercises for Advanced Club Players' },
 	]
 	
 	const DEFAULT_REVIEW_CONFIG = [
@@ -249,6 +251,14 @@ function formatDate(iso: string): string {
 	  '1001_exercises': {
 	    description: 'De F. Masetti & R. Messa: 1001 ejercicios tácticos para principiantes organizados por temas — mates, clavadas, ataques dobles, promociones y más.',
 	    meta: '17 bloques · 985 puzzles',
+	  },
+	  '1001_club_players': {
+	    description: 'De Frank Erwich: ejercicios tácticos para jugadores de club, por capítulos — eliminación de la defensa, ataque doble, descubiertas, mates y más.',
+	    meta: '11 bloques · 840 puzzles',
+	  },
+	  '1001_advanced_club_players': {
+	    description: 'De Frank Erwich: ejercicios avanzados para jugadores de club — jugadas intermedias, jugadas automáticas, trampas y cálculo.',
+	    meta: '11 bloques · 767 puzzles',
 	  },
 	}
 

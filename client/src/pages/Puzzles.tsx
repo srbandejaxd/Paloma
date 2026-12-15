@@ -15,6 +15,8 @@ const CATEGORIES: { id: string; label: string; description: string }[] = [
   { id: 'woodpecker_method2', label: 'Woodpecker Method 2', description: 'Segunda vuelta del método Woodpecker.' },
   { id: 'patterns_must_know', label: 'Los 100 patrones que debes saber', description: 'Patrones tácticos que debes reconocer al instante.' },
   { id: '1001_exercises', label: '1001 Chess Exercises for Beginners', description: 'Ejercicios tácticos para principiantes por temas.' },
+  { id: '1001_club_players', label: '1001 Chess Exercises for Club Players', description: 'Ejercicios tácticos para jugadores de club por capítulos.' },
+  { id: '1001_advanced_club_players', label: '1001 Chess Exercises for Advanced Club Players', description: 'Ejercicios avanzados para jugadores de club por capítulos.' },
 ]
 
 const NAV_ITEMS: { path: string; label: string; icon: IconName }[] = [
